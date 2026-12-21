@@ -11,6 +11,10 @@
     --cw: clamp(210px, 24vw, 360px);       /* Kartenbreite */
     --view-x: 57deg;                       /* Blick von oben: 90deg = senkrecht drauf, 0deg = von vorn */
     --view-z: 34deg;                       /* Drehung des Kastens */
+    /* Körnung (Grain) der Karten: helle und dunkle Körner aus SVG-Rauschen, Stärke über --grain */
+    --grain: .38;
+    --noise-light: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --noise-dark: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 .98'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   @property --theme-a { syntax: '<color>'; inherits: true; initial-value: #cdd9f2; }
   @property --theme-b { syntax: '<color>'; inherits: true; initial-value: #e3dcef; }
@@ -128,22 +132,32 @@
   }
   .sheet {
     position: absolute; inset: 0; border-radius: 0 12px 12px 12px;
-    background: linear-gradient(180deg, #15161a, #0c0d10 60%);
-    border: 1px solid #2c2f36;
+    background:
+      radial-gradient(120% 90% at 8% 0%, color-mix(in srgb, var(--c) 30%, transparent), transparent 62%),
+      radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--c) 16%, transparent), transparent 70%),
+      linear-gradient(180deg, #15161a, #0c0d10 60%);
+    border: 1px solid #2c2f36; overflow: hidden;
     padding: calc(var(--cw) * .07) calc(var(--cw) * .07);
     display: flex; flex-direction: column; gap: calc(var(--cw) * .025);
     transition: border-color .3s ease, background .3s ease;
+  }
+  /* Körnung liegt als eigene Ebene über Karte und Reiter (ohne Mischmodus, damit die 3D-Darstellung intakt bleibt) */
+  .sheet::after, .tab::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: var(--noise-light), var(--noise-dark); background-size: 140px 140px, 140px 140px;
+    background-position: 0 0, 60px 90px; opacity: var(--grain);
   }
   .tab {
     position: absolute; bottom: calc(100% - 1px); left: var(--tab-x, 0%);
     height: calc(var(--cw) * .085); max-width: 60%; padding: 0 calc(var(--cw) * .04) 0 calc(var(--cw) * .035);
     display: flex; align-items: center; gap: 7px;
-    background: #15161a; border: 1px solid #2c2f36; border-bottom: 0; border-radius: 10px 10px 0 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #15161a), #15161a); border: 1px solid #2c2f36; border-bottom: 0; border-radius: 10px 10px 0 0;
     font: 500 calc(var(--cw) * .036)/1 ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
     color: var(--c); white-space: nowrap; overflow: hidden;
     transition: border-color .3s ease, background .3s ease;
   }
   .tab::before { content: ""; flex: none; width: .62em; height: .62em; border-radius: 50%; background: var(--c); opacity: .9; }
+  .tab span, .sheet > * { position: relative; z-index: 1; }
   .tab span { overflow: hidden; text-overflow: ellipsis; }
   .sheet h3 { font-size: calc(var(--cw) * .075); font-weight: 600; letter-spacing: -.01em; color: #6f737d; line-height: 1.1; transition: color .3s ease; }
   .card.on h3 { color: #e4e6eb; }
@@ -153,7 +167,10 @@
     align-self: flex-end; font: 500 calc(var(--cw) * .036)/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #8b8f99;
   }
   .card.on .sheet, .card.on .tab { border-color: color-mix(in srgb, var(--c) 70%, #2c2f36); }
-  .card.on .sheet { background: linear-gradient(180deg, #1a1b20, #0e0f12 60%); }
+  .card.on .sheet { background:
+      radial-gradient(120% 90% at 8% 0%, color-mix(in srgb, var(--c) 48%, transparent), transparent 62%),
+      radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--c) 26%, transparent), transparent 70%),
+      linear-gradient(180deg, #1a1b20, #0e0f12 60%); }
   .card.ph { --c: #6d717b; }
   .card.ph h3 { color: #6d717b; }
 
