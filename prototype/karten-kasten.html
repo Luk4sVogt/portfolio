@@ -612,7 +612,7 @@
 
     // Schatten und Boden
     face('box-shadow', W * 1.6, D * 1.6 + cw * .3, cw * .08, cw * .06, -2);
-    face('box-floor', W, D, 0, 0, 0);
+    face('box-floor', W - 2, D - 2, 0, 0, 0);
     // Wände: außen und innen, oben ein Rand
     [[D / 2, 1], [-D / 2, -1]].forEach(([y, s]) => {
       const outer = face('wall', W, H, 0, y, H / 2, UP);
@@ -621,9 +621,10 @@
       if (s > 0) { const hd = document.createElement('div'); hd.className = 'handle'; outer.appendChild(hd); }
     });
     [[W / 2, 1], [-W / 2, -1]].forEach(([x, s]) => {
-      face('wall', D, H, x, 0, H / 2, SIDE);
-      face('wall inner', D - 2 * t, H, x - s * t, 0, H / 2, SIDE);
-      face('rim', t, D, x - s * t / 2, 0, H);
+      // Seitenwände sitzen zwischen Vorder- und Rückwand, damit sich keine Flächen schneiden (sonst Darstellungsfehler)
+      face('wall', D - 2, H, x, 0, H / 2, SIDE);
+      face('wall inner', D - 4 * t, H, x - s * t, 0, H / 2, SIDE);
+      face('rim', t, D - 2 * t, x - s * t / 2, 0, H);
     });
 
     // Karten
