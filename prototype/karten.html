@@ -93,6 +93,14 @@
   .seg button:hover { background: #fff; }
   .seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 
+  .view-switch { display: flex; gap: 6px; margin-bottom: 14px; }
+  .view-switch a {
+    flex: 1; padding: 8px 0; border-radius: 12px; border: 1px solid rgba(27,31,39,.14); text-align: center;
+    background: rgba(255,255,255,.7); color: var(--ink); text-decoration: none; font-weight: 500;
+  }
+  .view-switch a:hover { background: #fff; }
+  .view-switch a.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
   /* ---------- Bühne ---------- */
   .stage {
     position: relative; z-index: 2;
@@ -416,6 +424,8 @@
 <div class="admin" id="admin">
   <button class="admin-btn" id="adminBtn" type="button" aria-expanded="false" aria-controls="adminPanel">Admin</button>
   <div class="admin-panel" id="adminPanel" hidden>
+    <p>Ansicht</p>
+    <div class="view-switch"><a class="on" href="karten.html">Stapel</a><a href="karten-kasten.html">Kasten</a></div>
     <p>Projekte anzeigen</p>
     <div class="seg" role="group" aria-label="Anzahl der Projekte">
       <button type="button" data-n="4">4</button><button type="button" data-n="5">5</button>

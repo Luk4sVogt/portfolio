@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio – Karteikasten-Prototyp</title>
+<style>
+  /* ---------- Einstellungen zum Herumspielen ---------- */
+  :root {
+    --ink: #1b1f27;
+    --cw: clamp(210px, 24vw, 360px);       /* Kartenbreite */
+    --view-x: 57deg;                       /* Blick von oben: 90deg = senkrecht drauf, 0deg = von vorn */
+    --view-z: 34deg;                       /* Drehung des Kastens */
+  }
+  @property --theme-a { syntax: '<color>'; inherits: true; initial-value: #cdd9f2; }
+  @property --theme-b { syntax: '<color>'; inherits: true; initial-value: #e3dcef; }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: #f4f2ee;
+    overflow: hidden;
+  }
+
+  /* Hintergrund wie im Stapel-Prototyp: Farbwolken in der Farbe der angewählten Karte */
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    transition: --theme-a .8s ease, --theme-b .8s ease;
+    background:
+      radial-gradient(55% 55% at 62% 48%, var(--theme-a) 0%, transparent 72%),
+      radial-gradient(50% 50% at 24% 70%, var(--theme-b) 0%, transparent 72%),
+      #f1efeb;
+  }
+
+  /* ---------- Taskbar (schwebende Pille) ---------- */
+  .nav {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 120;
+    transition: opacity .7s ease .3s, filter .7s ease .3s;
+    display: flex; align-items: center; gap: 26px;
+    padding: 8px 8px 8px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.72);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 6px 24px rgba(60, 50, 40, .08);
+    font-size: 13.5px; white-space: nowrap;
+  }
+  .nav .brand { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .nav .dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, #f6b273, #e8808f); }
+  .nav .links { display: flex; gap: 22px; opacity: .72; }
+  .nav a { color: inherit; text-decoration: none; transition: opacity .25s ease; }
+  .nav .links a:hover { opacity: .6; }
+  .nav .cta {
+    padding: 9px 16px; border-radius: 999px;
+    background: var(--ink); color: #fff; font-weight: 500; opacity: 1;
+  }
+
+  /* ---------- Admin-Menü (oben rechts) ---------- */
+  .admin { position: fixed; top: 18px; right: 18px; z-index: 130; font-size: 13.5px; }
+  .admin-btn {
+    padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.95);
+    background: rgba(255,255,255,.72); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer;
+    backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 6px 24px rgba(60, 50, 40, .08); transition: background .25s ease;
+  }
+  .admin-btn:hover { background: rgba(255,255,255,.95); }
+  .admin-panel {
+    position: absolute; top: 46px; right: 0; width: 210px; padding: 14px;
+    border-radius: 18px; border: 1px solid rgba(255,255,255,.95);
+    background: rgba(255,255,255,.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px rgba(60, 50, 40, .12);
+  }
+  .admin-panel[hidden] { display: none; }
+  .admin-panel p { font-size: 12px; opacity: .65; margin-bottom: 8px; }
+  .admin-panel .note { margin: 10px 0 0; font-size: 11.5px; opacity: .5; }
+  .seg { display: flex; gap: 6px; }
+  .seg button {
+    flex: 1; padding: 8px 0; border-radius: 12px; border: 1px solid rgba(27,31,39,.14);
+    background: rgba(255,255,255,.7); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .seg button:hover { background: #fff; }
+  .seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .view-switch { display: flex; gap: 6px; margin-bottom: 14px; }
+  .view-switch a {
+    flex: 1; padding: 8px 0; border-radius: 12px; border: 1px solid rgba(27,31,39,.14); text-align: center;
+    background: rgba(255,255,255,.7); color: var(--ink); text-decoration: none; font-weight: 500;
+  }
+  .view-switch a:hover { background: #fff; }
+  .view-switch a.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* ---------- Bühne: Karteikasten von schräg oben ---------- */
+  .stage {
+    position: fixed; inset: 0; z-index: 2;
+    display: grid; place-items: center;
+    perspective: 3200px; perspective-origin: 50% 30%;
+    transition: opacity .6s ease, filter .6s ease;
+  }
+  body.opening .stage { opacity: 0; filter: blur(8px); transition-delay: .35s; }
+  .world {
+    position: relative; width: 0; height: 0;
+    transform-style: preserve-3d;
+    transform: translateY(var(--shift, 8vh)) rotateX(var(--view-x)) rotateZ(var(--view-z));
+  }
+  .world * { transform-style: preserve-3d; }
+  .face { position: absolute; left: 0; top: 0; }
+
+  /* Kasten */
+  .box-shadow { background: radial-gradient(closest-side, rgba(27,31,39,.28), rgba(27,31,39,0)); }
+  .box-floor  { background: #0b0c0f; border-radius: 10px; }
+  .wall { background: #121317; border: 1px solid #24262c; border-radius: 10px 10px 8px 8px; }
+  .wall.inner { background: #08090b; border-color: #1b1d22; }
+  .rim { background: #1a1c21; border: 1px solid #2b2e35; border-radius: 6px; }
+  .handle {
+    position: absolute; left: 50%; top: 50%; width: 22%; height: 26%; transform: translate(-50%, -40%);
+    border-radius: 999px; border: 2px solid #2b2e35; background: #08090b;
+    box-shadow: inset 0 3px 6px rgba(0,0,0,.6);
+  }
+
+  /* Karten */
+  .card {
+    cursor: pointer; outline: none; color: #d9dbe1; text-decoration: none;
+    transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+  }
+  .sheet {
+    position: absolute; inset: 0; border-radius: 0 12px 12px 12px;
+    background: linear-gradient(180deg, #15161a, #0c0d10 60%);
+    border: 1px solid #2c2f36;
+    padding: calc(var(--cw) * .07) calc(var(--cw) * .07);
+    display: flex; flex-direction: column; gap: calc(var(--cw) * .025);
+    transition: border-color .3s ease, background .3s ease;
+  }
+  .tab {
+    position: absolute; bottom: calc(100% - 1px); left: var(--tab-x, 0%);
+    height: calc(var(--cw) * .085); max-width: 60%; padding: 0 calc(var(--cw) * .04) 0 calc(var(--cw) * .035);
+    display: flex; align-items: center; gap: 7px;
+    background: #15161a; border: 1px solid #2c2f36; border-bottom: 0; border-radius: 10px 10px 0 0;
+    font: 500 calc(var(--cw) * .036)/1 ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+    color: var(--c); white-space: nowrap; overflow: hidden;
+    transition: border-color .3s ease, background .3s ease;
+  }
+  .tab::before { content: ""; flex: none; width: .62em; height: .62em; border-radius: 50%; background: var(--c); opacity: .9; }
+  .tab span { overflow: hidden; text-overflow: ellipsis; }
+  .sheet h3 { font-size: calc(var(--cw) * .075); font-weight: 600; letter-spacing: -.01em; color: #6f737d; line-height: 1.1; transition: color .3s ease; }
+  .card.on h3 { color: #e4e6eb; }
+  .sheet .role { font: calc(var(--cw) * .036)/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--c); }
+  .sheet .rule { height: 1px; background: #2a2d34; margin-top: calc(var(--cw) * .03); }
+  .sheet .year {
+    align-self: flex-end; font: 500 calc(var(--cw) * .036)/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #8b8f99;
+  }
+  .card.on .sheet, .card.on .tab { border-color: color-mix(in srgb, var(--c) 70%, #2c2f36); }
+  .card.on .sheet { background: linear-gradient(180deg, #1a1b20, #0e0f12 60%); }
+  .card.ph { --c: #6d717b; }
+  .card.ph h3 { color: #6d717b; }
+
+  /* Cursor-Label: klebt exakt am Mauszeiger (keine Verzögerung bei der Position) */
+  .cursor-label {
+    position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none;
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--ink); color: #fff;
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+    opacity: 0; transition: opacity .22s ease;
+    will-change: transform;
+  }
+  .cursor-label.show { opacity: 1; }
+  @media (hover: none) { .cursor-label { display: none; } }
+
+  /* Hero der Case Study (Vollbild) */
+  .hero {
+    --hp: clamp(24px, 6vw, 96px);
+    position: fixed; inset: 0; z-index: 90; display: none;
+    flex-direction: column; justify-content: flex-end; gap: 18px;
+    padding: 120px var(--hp) 11vh;
+    background: #f1efeb; opacity: 0;
+  }
+  .hero.on { display: flex; }
+  .hero-art  { position: absolute; inset: 0; background: var(--art); opacity: .8; }
+  .hero-veil { position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(255,255,255,.5), rgba(255,255,255,.08) 65%); }
+  .hero > *:not(.hero-art):not(.hero-veil) { position: relative; z-index: 1; }
+
+  .hero-back {
+    position: absolute !important; top: 86px; left: var(--hp);
+    padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.95);
+    background: rgba(255,255,255,.72); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: background .25s ease;
+  }
+  .hero-back:hover { background: rgba(255,255,255,.95); }
+
+  /* Die Hero-Texte sind genau die vergrößerten Textzeilen der Karte (gleiche Reihenfolge, gleiche Stile),
+     damit sie beim Öffnen mitwachsen können statt neu zu erscheinen. */
+  .hero-title { font-size: clamp(44px, 8vw, 104px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
+  .hero-role  { font-size: clamp(15px, 1.5vw, 20px); line-height: 1.3; opacity: .72; white-space: nowrap; }
+  .hero-desc  { font-size: clamp(16px, 1.6vw, 22px); line-height: 1.45; max-width: 36ch; opacity: .85; }
+  .hero .tags { display: flex; flex-wrap: wrap; gap: 7.2px; }                 /* 1,2 x Kartenwerte (6px) */
+  .hero .tags span {
+    font-size: 13.8px; padding: 3.6px 12px; border-radius: 999px;             /* 1,2 x (11,5px / 3px 10px) */
+    background: rgba(27,31,39,.07); border: 1px solid rgba(27,31,39,.12);
+  }
+  .hero-kpi  { font-size: 15px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+  .hero-note { position: absolute !important; right: var(--hp); bottom: 26px; font-size: 12px; opacity: .5; }
+
+  /* Nur der Zurück-Button blendet ein */
+  .hero-back { opacity: 0; transition: opacity .45s ease, background .25s ease; }
+  .hero.ready .hero-back { opacity: 1; }
+
+
+  /* ---------- Case-Study-Seite (scrollt über den Hero) ---------- */
+  .case {
+    --accent: #2f6fb5;
+    position: fixed; inset: 0; z-index: 95; display: none;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+  .case.on { display: block; }
+  .case-spacer { height: 100vh; height: 100svh; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 22px; pointer-events: none; }
+  .case-cue { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; animation: cue 2.2s ease-in-out infinite; }
+  @keyframes cue { 50% { transform: translateY(6px); opacity: .9; } }
+  .case-back {
+    position: fixed; top: 86px; left: var(--hp, 48px); z-index: 99; opacity: 0; pointer-events: none;
+    padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.95);
+    background: rgba(255,255,255,.78); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity .45s ease, background .25s ease;
+  }
+  .case.on .case-back { opacity: 1; pointer-events: auto; }
+  .case-back:hover { background: #fff; }
+
+  .case-body { background: #f7f6f3; color: var(--ink); border-radius: 28px 28px 0 0; box-shadow: 0 -20px 60px rgba(27,31,39,.14); }
+  .c-wrap { width: min(1080px, 100% - 2 * clamp(20px, 6vw, 64px)); margin: 0 auto; }
+  .c-sec { padding: clamp(56px, 9vw, 112px) 0 0; }
+  .c-eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .c-h2 { font-size: clamp(26px, 3.6vw, 42px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; max-width: 22ch; }
+  .c-h3 { font-size: clamp(19px, 2vw, 24px); font-weight: 600; letter-spacing: -.01em; margin-bottom: 10px; }
+  .c-lead { font-size: clamp(17px, 1.7vw, 21px); line-height: 1.55; max-width: 62ch; opacity: .85; margin-top: 20px; }
+  .c-p { font-size: 16.5px; line-height: 1.65; max-width: 62ch; opacity: .82; }
+  .c-p + .c-p { margin-top: 14px; }
+  .c-list { list-style: none; padding: 0; display: grid; gap: 10px; max-width: 62ch; }
+  .c-list li { position: relative; padding-left: 22px; font-size: 16px; line-height: 1.55; opacity: .85; }
+  .c-list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+  .c-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 28px 32px; padding: clamp(32px, 5vw, 56px) 0; border-bottom: 1px solid rgba(27,31,39,.12); }
+  .c-meta dt { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .5; margin-bottom: 6px; }
+  .c-meta dd { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 500; }
+
+  .c-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(28px, 6vw, 88px); align-items: start; }
+  .c-card { background: #fff; border: 1px solid rgba(27,31,39,.08); border-radius: 20px; padding: clamp(22px, 3vw, 36px); }
+
+  .c-video { display: flex; align-items: center; gap: 18px; margin-top: clamp(32px, 5vw, 56px); padding: 20px 24px; border-radius: 20px; text-decoration: none; color: inherit;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, #fff), #fff); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); transition: transform .25s ease, box-shadow .25s ease; }
+  .c-video:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(27,31,39,.12); }
+  .c-play { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+  .c-play::before { content: ""; margin-left: 4px; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent #fff; }
+  .c-video strong { display: block; font-size: 17px; }
+  .c-video span { font-size: 14px; opacity: .65; }
+
+  .c-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 36px; counter-reset: st; }
+  .c-step { counter-increment: st; }
+  .c-step::before { content: counter(st, decimal-leading-zero); display: block; font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: .08em; margin-bottom: 14px; }
+  .c-step h3 { font-size: 19px; margin-bottom: 8px; }
+  .c-step p, .c-step li { font-size: 15px; line-height: 1.55; opacity: .82; }
+  .c-step ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+
+  .c-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(36px, 6vw, 72px) 0; border-top: 1px solid rgba(27,31,39,.1); }
+  .c-screen:nth-of-type(even) .c-shot { order: 2; }
+  .c-screens { margin-top: clamp(28px, 4vw, 48px); }
+  .c-screen .c-num { font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: .08em; margin-bottom: 10px; }
+  .c-screen .c-p { font-size: 15.5px; }
+  .c-feat { margin-top: 16px; display: grid; gap: 8px; }
+  .c-feat div { font-size: 14.5px; line-height: 1.5; opacity: .85; padding-left: 14px; border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+  .c-feat b { font-weight: 600; }
+
+  .c-shot { margin: 0; }
+  .c-shot .frame { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #e7e4dd; border: 1px solid rgba(27,31,39,.1); box-shadow: 0 18px 44px rgba(27,31,39,.12); }
+  .c-shot.tall .frame { aspect-ratio: 4 / 3; }
+  .c-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .c-shot .frame.missing { background: repeating-linear-gradient(135deg, #ebe8e1 0 14px, #e3e0d8 14px 28px); display: grid; place-items: center; }
+  .c-shot .frame.missing img { display: none; }
+  .c-shot .frame.missing::after { content: "Mockup aus Figma – Bild folgt"; font-size: 13px; opacity: .55; text-align: center; padding: 0 16px; }
+  .c-shot figcaption { margin-top: 10px; font-size: 13px; opacity: .6; }
+
+  .c-learn { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; }
+  .c-learn .c-card p { font-size: 15.5px; line-height: 1.55; }
+  .c-learn .c-card::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--accent); margin-bottom: 14px; }
+
+  .c-end { margin-top: clamp(64px, 10vw, 120px); padding: clamp(48px, 7vw, 88px) 0 clamp(56px, 8vw, 96px); text-align: center; border-top: 1px solid rgba(27,31,39,.12); }
+  .c-end p { font-size: 14px; opacity: .55; margin-bottom: 14px; }
+  .c-btn { display: inline-block; padding: 13px 26px; border-radius: 999px; background: var(--ink); color: #fff; border: 0; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .c-btn:hover { background: var(--accent); }
+
+  @media (max-width: 820px) {
+    .c-two, .c-screen { grid-template-columns: minmax(0, 1fr); }
+    .c-screen:nth-of-type(even) .c-shot { order: 0; }
+    .case-back { top: 74px; }
+  }
+
+
+  /* ---------- Handy ---------- */
+  @media (max-width: 700px) {
+    :root { --cw: clamp(190px, 58vw, 260px); --view-z: 30deg; }
+    .nav { gap: 14px; }
+    .nav .links { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .stage, .bg { transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" id="bg"></div>
+
+<nav class="nav" aria-label="Hauptnavigation">
+  <a class="brand" href="#"><span class="dot"></span>Dein Name</a>
+  <div class="links"><a href="#projekte">Projekte</a><a href="#ueber-mich">Über mich</a></div>
+  <a class="cta" href="#kontakt">Kontakt</a>
+</nav>
+<div class="cursor-label" id="cursorLabel">Case Study angucken</div>
+
+<!-- Admin-Menü: Anzahl der angezeigten Projekte -->
+<div class="admin" id="admin">
+  <button class="admin-btn" id="adminBtn" type="button" aria-expanded="false" aria-controls="adminPanel">Admin</button>
+  <div class="admin-panel" id="adminPanel" hidden>
+    <p>Ansicht</p>
+    <div class="view-switch"><a href="karten.html">Stapel</a><a class="on" href="karten-kasten.html">Kasten</a></div>
+    <p>Projekte anzeigen</p>
+    <div class="seg" role="group" aria-label="Anzahl der Projekte">
+      <button type="button" data-n="4">4</button><button type="button" data-n="5">5</button>
+      <button type="button" data-n="10">10</button><button type="button" data-n="15">15</button>
+    </div>
+    <p class="note">Mehr als 4 sind Platzhalter (hinten).</p>
+  </div>
+</div>
+
+<!-- Vollbild-Hero der Case Study (wird per Skript befüllt) -->
+<section class="hero" id="hero" aria-label="Case Study">
+  <div class="hero-art"></div><div class="hero-veil"></div>
+  <button class="hero-back" id="heroBack" type="button">← Alle Projekte</button>
+  <h1 class="hero-title" id="heroTitle"></h1>
+  <p class="hero-role" id="heroRole"></p>
+  <p class="hero-desc" id="heroDesc"></p>
+  <div class="tags" id="heroTags"></div>
+  <p class="hero-kpi" id="heroKpi"></p>
+  <p class="hero-note" id="heroNote">Platzhalter · hier beginnt später die Case Study</p>
+</section>
+
+
+<!-- Case Study Bachelorarbeit (Inhalt aus der Figma-Datei) -->
+<div class="case" id="case" aria-label="Case Study Bachelorarbeit">
+  <button class="case-back" id="caseBack" type="button">← Alle Projekte</button>
+  <div class="case-spacer"><span class="case-cue">Scrollen ↓</span></div>
+  <article class="case-body" id="caseBody"></article>
+</div>
+
+<template id="case-bachelorarbeit">
+  <div class="c-wrap">
+    <dl class="c-meta">
+      <div><dt>Projekt</dt><dd>Bachelorarbeit</dd></div>
+      <div><dt>Auftraggeber</dt><dd>Star Micronics</dd></div>
+      <div><dt>Jahr</dt><dd>2022</dd></div>
+      <div><dt>Umfang</dt><dd>UI-Konzept, Mockups, Umsetzung</dd></div>
+      <div><dt>Tools</dt><dd>Qt Creator, C++</dd></div>
+    </dl>
+
+    <section class="c-sec">
+      <div class="c-two">
+        <div>
+          <p class="c-eyebrow">Aufgabe und Ziel</p>
+          <h2 class="c-h2">Werkzeuge im Blick, bevor etwas bricht.</h2>
+        </div>
+        <div>
+          <p class="c-p">Für die Firma Star Micronics sollte eine moderne und intuitive Benutzeroberfläche zur Werkzeugüberwachung im Fertigungsprozess entwickelt werden. Die Bediener sollen den Zustand aller Werkzeuge in Echtzeit überwachen, Grenzwerte und Belastungen einsehen sowie frühzeitig auf Verschleiß reagieren können.</p>
+          <p class="c-p">Komplexe Maschinendaten werden dabei übersichtlich und leicht verständlich visualisiert. Kritische Informationen wie Verschleiß oder Bruchgefahr werden sofort sichtbar, um Sicherheit, Effizienz und Qualität in der Fertigung zu gewährleisten.</p>
+        </div>
+      </div>
+      <a class="c-video" href="https://www.youtube.com/watch?v=4AGchRg4UK4&amp;t=1s" target="_blank" rel="noopener">
+        <span class="c-play" aria-hidden="true"></span>
+        <div><strong>Video zum fertigen Produkt ansehen</strong><span>Öffnet YouTube in einem neuen Tab</span></div>
+      </a>
+    </section>
+
+    <section class="c-sec">
+      <div class="c-two">
+        <div>
+          <p class="c-eyebrow">Herausforderungen</p>
+          <h2 class="c-h2">Was die Oberfläche leisten muss</h2>
+        </div>
+        <ul class="c-list">
+          <li>Maschinendaten übersichtlich und verständlich visualisieren.</li>
+          <li>Kritische Informationen wie Verschleiß oder Bruchgefahr in Echtzeit darstellen.</li>
+          <li>Oberfläche intuitiv und leicht bedienbar gestalten.</li>
+          <li>Sicherheit und Effizienz im Fertigungsprozess gewährleisten.</li>
+          <li>Anschließend die interaktive UI technisch mit Qt Creator in C++ umsetzen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="c-sec">
+      <p class="c-eyebrow">Vorgehen</p>
+      <h2 class="c-h2">Von den Anforderungen zur lauffähigen Anwendung</h2>
+      <p class="c-lead">Zuerst wurden die Anforderungen erfasst. Auf dieser Basis entstanden Mockups, die im Team mit verschiedenen Fachleuten besprochen und angepasst wurden.</p>
+      <div class="c-steps">
+        <div class="c-step"><h3>Anforderungen</h3>
+          <p>Zusammengestellt aus mehreren Quellen, damit die UI praxisnah und benutzerfreundlich wird:</p>
+          <ul><li>Expertenwissen der Fachleute</li><li>Anforderungen von Maschinenbedienern</li><li>Designrichtlinien für Benutzeroberflächen</li><li>Vorgegebene Projektziele</li></ul></div>
+        <div class="c-step"><h3>Mockups</h3>
+          <p>Aus den abgeleiteten Anforderungen entstanden Mockups für alle Bildschirme. Sie wurden im Team mit Fachleuten besprochen und überarbeitet.</p></div>
+        <div class="c-step"><h3>Umsetzung</h3>
+          <p>Die gestaltete Oberfläche wurde mit Qt Creator und C++ programmiert, von der Navigation bis zu den Live-Graphen im Monitoring.</p></div>
+      </div>
+    </section>
+
+    <section class="c-sec">
+      <p class="c-eyebrow">Die Lösung</p>
+      <h2 class="c-h2">Fünf Bildschirme, eine durchgängige Navigation</h2>
+      <p class="c-lead">Eine Taskleiste am linken Rand führt durch alle Bildschirme. Die Buttons sind durch definierte Icons klar unterscheidbar.</p>
+
+      <div class="c-screens">
+        <div class="c-screen">
+          <div>
+            <p class="c-num">01</p>
+            <h3 class="c-h3">Werkzeugübersicht</h3>
+            <p class="c-p">Der Verwaltungsbildschirm für die Werkzeuge einer Maschine. Hier sind verschiedene Werte zu den jeweiligen Werkzeugen einstellbar.</p>
+            <div class="c-feat">
+              <div><b>Taskleiste:</b> Back-Button oben (zurück zur zuletzt verwendeten Seite), darunter Home, Werkzeugübersicht, Multimonitoring und ggf. das einzelne Monitoring. Dazu Funktionen zum Löschen aller Werkzeugleisten, Teach-In (Aufzeichnung der Achsenbelastung), Speichern und Hochladen.</div>
+              <div><b>Werkzeugleisten:</b> Jede Leiste steht für ein Werkzeug, mit Auswahl von Werkzeug und Achse, Grenzwerten, aktuellem Bearbeitungsschritt, aktiven Prozessen und Schwesternwerkzeug-Status. Buttons führen zu Monitoring und Bearbeitung, ein weiterer löscht die Leiste.</div>
+            </div>
+          </div>
+          <figure class="c-shot"><div class="frame"><img src="assets/bachelorarbeit/uebersicht.png" alt="Mockup der Werkzeugübersicht" loading="lazy"></div><figcaption>Mockup der Werkzeugübersicht</figcaption></figure>
+        </div>
+
+        <div class="c-screen">
+          <div>
+            <p class="c-num">02</p>
+            <h3 class="c-h3">Werkzeug-Monitoring</h3>
+            <p class="c-p">Die Live-Ansicht für ein einzelnes Werkzeug.</p>
+            <div class="c-feat">
+              <div><b>Diagramm-Anzeige:</b> Grenzwerte und Schnittkraft der ausgewählten Achse, mit Screenshot des aktuellen Kurvenverlaufs.</div>
+              <div><b>Informationsleiste:</b> Grenzwerte, Bearbeitungsschritt, ausgewähltes Werkzeug und Achsenname.</div>
+              <div><b>Werteanzeige:</b> Grenzwerte in Prozent, Ist-Wert und Referenzwert sowie aktive Prozesse und Schwesternwerkzeug-Status.</div>
+            </div>
+          </div>
+          <figure class="c-shot"><div class="frame"><img src="assets/bachelorarbeit/monitoring.png" alt="Mockup des Werkzeugmonitorings" loading="lazy"></div><figcaption>Mockup des Werkzeugmonitorings</figcaption></figure>
+        </div>
+
+        <div class="c-screen">
+          <div>
+            <p class="c-num">03</p>
+            <h3 class="c-h3">Bearbeitungsansicht</h3>
+            <p class="c-p">Für jedes Werkzeug gibt es befüllbare Eingabemasken. Ein gekennzeichnetes Bedienfeld in den Werkzeugleisten führt dorthin.</p>
+            <div class="c-feat">
+              <div><b>Werkzeuginformationen:</b> Name des Schwesternwerkzeugs, Werkzeugstückzahl und Maschinencode (M-Code).</div>
+              <div><b>M-Code-Auswahl:</b> Toggle-Button für einen der 15 M-Codes, die Teilschritte des NC-Programms darstellen. Gekennzeichnet ist, ob ein Code schon benutzt oder noch zuweisbar ist. Daneben werden Station und Bearbeitungsschritt angezeigt.</div>
+            </div>
+          </div>
+          <figure class="c-shot"><div class="frame"><img src="assets/bachelorarbeit/bearbeiten.png" alt="Mockup der Bearbeitungsansicht" loading="lazy"></div><figcaption>Mockup der Bearbeitungsansicht</figcaption></figure>
+        </div>
+
+        <div class="c-screen">
+          <div>
+            <p class="c-num">04</p>
+            <h3 class="c-h3">Multimonitoring</h3>
+            <p class="c-p">Eine Übersicht, um mehrere Achsen eines Werkzeugs oder verschiedene Werkzeuge gleichzeitig zu überwachen.</p>
+            <div class="c-feat">
+              <div><b>Vier Diagramme:</b> Für jedes lässt sich wählen, welche Achse welches Werkzeugs aus welchem Kanal angezeigt wird.</div>
+              <div><b>Live-Daten:</b> Anzeige von Live-Daten und Grenzwerten für einen bestimmten Bearbeitungsschritt, Auswahl per Drop-down für Kanal, Werkzeug und Achse.</div>
+            </div>
+          </div>
+          <figure class="c-shot"><div class="frame"><img src="assets/bachelorarbeit/multimonitoring.png" alt="Mockup des Multimonitorings" loading="lazy"></div><figcaption>Mockup des Multimonitorings</figcaption></figure>
+        </div>
+
+        <div class="c-screen">
+          <div>
+            <p class="c-num">05</p>
+            <h3 class="c-h3">Grundeinstellungen</h3>
+            <div class="c-feat">
+              <div><b>Stoppbedingungen:</b> Drei Optionen, wenn der Istwert die Grenzwerte überschreitet. Alarm mit M xx (Stopp und Alarm erst am Ende des NC-Programm-Zyklus), Stopp bei M15 (Stopp und Alarm beim Erreichen von M15) oder Sofort-Stopp mit Alarm.</div>
+              <div><b>Teachen:</b> Die Anzahl der Teach-Zyklen ist wählbar. Mehr Zyklen ergeben eine genauere Belastungskurve, brauchen aber mehr Zeit.</div>
+              <div><b>Speicheroptionen:</b> Automatisches Speichern der Werkzeugleisten und einstellbare Reichweite der Speicherhistorie.</div>
+            </div>
+          </div>
+          <figure class="c-shot"><div class="frame"><img src="assets/bachelorarbeit/einstellungen.png" alt="Mockup der Grundeinstellungen" loading="lazy"></div><figcaption>Mockup der Grundeinstellungen</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-sec">
+      <div class="c-two">
+        <div>
+          <p class="c-eyebrow">Technische Umsetzung</p>
+          <h2 class="c-h2">Qt Creator und C++</h2>
+        </div>
+        <div>
+          <p class="c-p">Zur Umsetzung der gestalteten Oberfläche wurde Qt Creator verwendet, eine auf C++ basierende Entwicklungsumgebung, mit der Oberflächen gestaltet und programmiert werden.</p>
+          <p class="c-p">Das Tool bietet Oberflächenelemente in Form von Widgets, die sich beliebig anpassen lassen. Von der Navigation bis zu den Live-Graphen im Monitoring wurden die Funktionen programmiert.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-sec">
+      <p class="c-eyebrow">Learnings und Ausblick</p>
+      <h2 class="c-h2">Der erste praktische Einblick in ein HMI im Industrieumfeld</h2>
+      <div class="c-learn">
+        <div class="c-card"><p>Der Gestaltungsprozess basierte nur auf Anforderungen, Rahmenbedingungen und dem Expertenwissen der Fachleute.</p></div>
+        <div class="c-card"><p>Usability-Tests, Personas und User Flows würden den Entwicklungsprozess noch verbessern.</p></div>
+        <div class="c-card"><p>Praktische Erfahrung mit Qt und C++, von der Konzeption bis zur lauffähigen Anwendung.</p></div>
+        <div class="c-card"><p>Klare Anforderungen und eine strukturierte Umsetzung sind entscheidend.</p></div>
+        <div class="c-card"><p>Das Designtool (Qt Creator) schränkte den Designprozess ein.</p></div>
+      </div>
+    </section>
+
+    <div class="c-end">
+      <p>Fertig gelesen?</p>
+      <button class="c-btn" type="button" data-close>← Zurück zu allen Projekten</button>
+    </div>
+  </div>
+</template>
+
+<main class="stage" id="stage">
+  <div class="world" id="world" aria-label="Projekte im Karteikasten"></div>
+</main>
+
+<!-- Die Projekte (gleicher Inhalt wie im Stapel-Prototyp). Reihenfolge: hinten -> vorn. -->
+<template id="projects">
+      <a class="slot" href="#bachelorarbeit" style="--i:0;--k:3" data-a="#8fb2e0" data-b="#aeb8c7" data-c="#2f6fb5" data-year="2022">
+        <div class="card"><div class="art" style="--art: url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E %3Crect x=%2234%22 y=%22128%22 width=%22532%22 height=%22348%22 rx=%2226%22 fill=%22%230a1a2e%22 opacity=%22.3%22/%3E %3Crect x=%2240%22 y=%22110%22 width=%22520%22 height=%22340%22 rx=%2222%22 fill=%22%2327354a%22/%3E %3Crect x=%2240%22 y=%22110%22 width=%2264%22 height=%22340%22 rx=%2222%22 fill=%22%231d2a3c%22/%3E %3Cg fill=%22%238fb2e0%22 opacity=%22.9%22%3E %3Crect x=%2260%22 y=%22136%22 width=%2224%22 height=%2224%22 rx=%226%22/%3E%3Crect x=%2260%22 y=%22180%22 width=%2224%22 height=%2224%22 rx=%226%22 opacity=%22.6%22/%3E %3Crect x=%2260%22 y=%22224%22 width=%2224%22 height=%2224%22 rx=%226%22 opacity=%22.6%22/%3E%3Crect x=%2260%22 y=%22268%22 width=%2224%22 height=%2224%22 rx=%226%22 opacity=%22.6%22/%3E %3Crect x=%2260%22 y=%22400%22 width=%2224%22 height=%2224%22 rx=%226%22 opacity=%22.6%22/%3E %3C/g%3E %3Crect x=%22124%22 y=%22128%22 width=%22420%22 height=%2228%22 rx=%228%22 fill=%22%232f6fb5%22/%3E %3Crect x=%22138%22 y=%22138%22 width=%2290%22 height=%228%22 rx=%224%22 fill=%22%23fff%22 opacity=%22.8%22/%3E %3Crect x=%22124%22 y=%22172%22 width=%22290%22 height=%22250%22 rx=%2212%22 fill=%22%231d2a3c%22/%3E %3Cg stroke=%22%233a4a63%22 stroke-width=%221%22%3E %3Cline x1=%22140%22 y1=%22210%22 x2=%22400%22 y2=%22210%22/%3E%3Cline x1=%22140%22 y1=%22250%22 x2=%22400%22 y2=%22250%22/%3E %3Cline x1=%22140%22 y1=%22290%22 x2=%22400%22 y2=%22290%22/%3E%3Cline x1=%22140%22 y1=%22330%22 x2=%22400%22 y2=%22330%22/%3E%3Cline x1=%22140%22 y1=%22370%22 x2=%22400%22 y2=%22370%22/%3E %3C/g%3E %3Cline x1=%22140%22 y1=%22226%22 x2=%22400%22 y2=%22226%22 stroke=%22%23e5606a%22 stroke-width=%222%22 stroke-dasharray=%226 5%22/%3E %3Cline x1=%22140%22 y1=%22364%22 x2=%22400%22 y2=%22364%22 stroke=%22%23e5606a%22 stroke-width=%222%22 stroke-dasharray=%226 5%22/%3E %3Cpolyline fill=%22none%22 stroke=%22%23f4d35e%22 stroke-width=%223%22 stroke-linejoin=%22round%22 points=%22140,330 170,300 195,312 220,262 245,280 270,250 295,300 320,272 345,310 372,262 400,290%22/%3E %3Cpolyline fill=%22none%22 stroke=%22%236fb1ff%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22 opacity=%22.85%22 points=%22140,350 175,340 205,346 240,322 270,336 300,330 335,344 370,326 400,334%22/%3E %3Crect x=%22430%22 y=%22172%22 width=%22114%22 height=%22250%22 rx=%2212%22 fill=%22%231d2a3c%22/%3E %3Cg fill=%22%238fb2e0%22 opacity=%22.85%22%3E %3Crect x=%22444%22 y=%22190%22 width=%2270%22 height=%228%22 rx=%224%22/%3E%3Crect x=%22444%22 y=%22208%22 width=%2246%22 height=%2214%22 rx=%225%22 fill=%22%23f4d35e%22/%3E %3Crect x=%22444%22 y=%22244%22 width=%2270%22 height=%228%22 rx=%224%22/%3E%3Crect x=%22444%22 y=%22262%22 width=%2256%22 height=%2214%22 rx=%225%22 fill=%22%236fb1ff%22/%3E %3Crect x=%22444%22 y=%22298%22 width=%2270%22 height=%228%22 rx=%224%22/%3E%3Crect x=%22444%22 y=%22316%22 width=%2238%22 height=%2214%22 rx=%225%22/%3E %3C/g%3E %3Ccircle cx=%22470%22 cy=%22382%22 r=%2213%22 fill=%22%233fae82%22/%3E%3Ccircle cx=%22508%22 cy=%22382%22 r=%2213%22 fill=%22%233a4a63%22/%3E %3Crect x=%22254%22 y=%22418%22 width=%22312%22 height=%22150%22 rx=%2220%22 fill=%22%230a1a2e%22 opacity=%22.3%22/%3E %3Crect x=%22260%22 y=%22400%22 width=%22300%22 height=%22150%22 rx=%2218%22 fill=%22%2327354a%22/%3E %3Crect x=%22276%22 y=%22418%22 width=%22268%22 height=%2216%22 rx=%226%22 fill=%22%232f6fb5%22/%3E %3Crect x=%22276%22 y=%22446%22 width=%22130%22 height=%2214%22 rx=%225%22 fill=%22%233a4a63%22/%3E%3Crect x=%22414%22 y=%22446%22 width=%22130%22 height=%2214%22 rx=%225%22 fill=%22%233a4a63%22/%3E %3Crect x=%22276%22 y=%22470%22 width=%22130%22 height=%2214%22 rx=%225%22 fill=%22%233a4a63%22/%3E%3Crect x=%22414%22 y=%22470%22 width=%22130%22 height=%2214%22 rx=%225%22 fill=%22%238fb2e0%22 opacity=%22.7%22/%3E %3Crect x=%22276%22 y=%22494%22 width=%22130%22 height=%2214%22 rx=%225%22 fill=%22%233a4a63%22/%3E%3Crect x=%22414%22 y=%22494%22 width=%22130%22 height=%2214%22 rx=%225%22 fill=%22%233a4a63%22/%3E %3C/svg%3E') center / cover no-repeat, radial-gradient(70% 60% at 30% 25%, #d5e4f8, transparent 70%), linear-gradient(160deg,#2f6fb5,#2c3d52)"></div>
+          <span class="label">Bachelorarbeit</span>
+          <div class="panel"><h3>Bachelorarbeit</h3><p class="role">Star Micronics · UI-Entwicklung</p>
+            <p class="desc">Echtzeit-Überwachung von Werkzeugen in der Fertigung, vom Mockup bis zur Anwendung.</p>
+            <div class="tags"><span>Qt Creator</span><span>C++</span><span>Mockups</span></div></div></div>
+      </a>
+      <a class="slot" href="#masterarbeit" style="--i:1;--k:2" data-a="#8fd4b0" data-b="#b9a8e6" data-c="#2f9e86" data-year="2024">
+        <div class="card"><div class="art" style="--art: url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E %3Cdefs%3E %3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%238fe6bd%22/%3E%3Cstop offset=%221%22 stop-color=%22%232f9e86%22/%3E%3C/linearGradient%3E %3CradialGradient id=%22s1%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22 stop-opacity=%22.75%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffffff%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E %3CradialGradient id=%22s2%22%3E%3Cstop offset=%220%22 stop-color=%22%238d79e0%22 stop-opacity=%22.9%22/%3E%3Cstop offset=%221%22 stop-color=%22%238d79e0%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E %3CradialGradient id=%22s3%22%3E%3Cstop offset=%220%22 stop-color=%22%230d3b3a%22 stop-opacity=%22.28%22/%3E%3Cstop offset=%221%22 stop-color=%22%230d3b3a%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E %3C/defs%3E %3Cellipse cx=%22230%22 cy=%22430%22 rx=%22230%22 ry=%2246%22 fill=%22url(%23s3)%22/%3E %3Crect x=%2250%22 y=%22130%22 width=%22360%22 height=%22280%22 rx=%2228%22 fill=%22%23f2fffa%22/%3E %3Crect x=%2268%22 y=%22148%22 width=%22324%22 height=%2244%22 rx=%2218%22 fill=%22%23d3f1e5%22 opacity=%22.9%22/%3E %3Crect x=%2268%22 y=%22206%22 width=%22154%22 height=%22190%22 rx=%2222%22 fill=%22url(%23g)%22 opacity=%22.9%22/%3E %3Ccircle cx=%22145%22 cy=%22300%22 r=%2264%22 fill=%22url(%23s1)%22/%3E %3Crect x=%22236%22 y=%22206%22 width=%22156%22 height=%2288%22 rx=%2220%22 fill=%22%23c3ebdd%22/%3E %3Crect x=%22236%22 y=%22308%22 width=%22156%22 height=%2288%22 rx=%2220%22 fill=%22%23a99be8%22 opacity=%22.8%22/%3E %3Ccircle cx=%22314%22 cy=%22352%22 r=%2260%22 fill=%22url(%23s2)%22/%3E %3Crect x=%22348%22 y=%22214%22 width=%22204%22 height=%22372%22 rx=%2234%22 fill=%22%232c7f73%22 opacity=%22.18%22/%3E %3Crect x=%22340%22 y=%22200%22 width=%22200%22 height=%22370%22 rx=%2234%22 fill=%22%23f2fffa%22/%3E %3Crect x=%22358%22 y=%22222%22 width=%22164%22 height=%2236%22 rx=%2214%22 fill=%22%23d3f1e5%22/%3E %3Crect x=%22358%22 y=%22272%22 width=%22164%22 height=%22124%22 rx=%2222%22 fill=%22url(%23g)%22 opacity=%22.9%22/%3E %3Crect x=%22358%22 y=%22408%22 width=%2276%22 height=%2270%22 rx=%2218%22 fill=%22%23a99be8%22 opacity=%22.8%22/%3E %3Crect x=%22446%22 y=%22408%22 width=%2276%22 height=%2270%22 rx=%2218%22 fill=%22%23c3ebdd%22/%3E %3Crect x=%22358%22 y=%22492%22 width=%22164%22 height=%2250%22 rx=%2218%22 fill=%22%23d3f1e5%22/%3E %3C/svg%3E') center / cover no-repeat, radial-gradient(70% 60% at 65% 30%, #d6f7e8, transparent 70%), linear-gradient(160deg,#3fae82,#1d6f66)"></div>
+          <span class="label">Masterarbeit</span>
+          <div class="panel"><h3>Masterarbeit</h3><p class="role">B. Braun Aesculap · Medizintechnik</p>
+            <p class="desc">Benutzeroberflächen für eine Ölspraystation und eine Service-App im Medizintechnik-Umfeld.</p>
+            <div class="tags"><span>Human-Centered Design</span><span>Wizard of Oz</span></div>
+            <p class="kpi">SUS-Score 81,5</p></div></div>
+      </a>
+      <a class="slot" href="#cookey" style="--i:2;--k:1" data-a="#b9a8f2" data-b="#f2b892" data-c="#7b61e8" data-year="2025">
+        <div class="card"><div class="art" style="--art: url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E %3Cdefs%3E %3ClinearGradient id=%22food%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffb26b%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff6b4a%22/%3E%3C/linearGradient%3E %3ClinearGradient id=%22food2%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%239be3b0%22/%3E%3Cstop offset=%221%22 stop-color=%22%233fae82%22/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect x=%2264%22 y=%2290%22 width=%22222%22 height=%22452%22 rx=%2238%22 fill=%22%232a1a6e%22 opacity=%22.16%22/%3E %3Crect x=%2270%22 y=%2270%22 width=%22210%22 height=%22440%22 rx=%2234%22 fill=%22%23fbfaff%22/%3E %3Crect x=%2286%22 y=%2292%22 width=%2290%22 height=%2212%22 rx=%226%22 fill=%22%232a1f5c%22 opacity=%22.85%22/%3E %3Crect x=%2286%22 y=%22112%22 width=%22130%22 height=%228%22 rx=%224%22 fill=%22%237b61e8%22 opacity=%22.45%22/%3E %3Crect x=%2286%22 y=%22140%22 width=%22178%22 height=%22150%22 rx=%2222%22 fill=%22url(%23food)%22/%3E %3Ccircle cx=%22175%22 cy=%22215%22 r=%2252%22 fill=%22%23fff%22 opacity=%22.35%22/%3E%3Ccircle cx=%22175%22 cy=%22215%22 r=%2234%22 fill=%22%23fff%22 opacity=%22.55%22/%3E %3Crect x=%2286%22 y=%22306%22 width=%2260%22 height=%2220%22 rx=%2210%22 fill=%22%23e9e3ff%22/%3E%3Crect x=%22154%22 y=%22306%22 width=%2260%22 height=%2220%22 rx=%2210%22 fill=%22%23e9e3ff%22/%3E %3Crect x=%2286%22 y=%22342%22 width=%22178%22 height=%2250%22 rx=%2216%22 fill=%22%23fff%22 stroke=%22%23e5e0f7%22/%3E %3Ccircle cx=%22112%22 cy=%22367%22 r=%2214%22 fill=%22url(%23food2)%22/%3E%3Crect x=%22136%22 y=%22357%22 width=%2290%22 height=%229%22 rx=%224%22 fill=%22%232a1f5c%22 opacity=%22.7%22/%3E%3Crect x=%22136%22 y=%22372%22 width=%2260%22 height=%227%22 rx=%223%22 fill=%22%237b61e8%22 opacity=%22.4%22/%3E %3Crect x=%2286%22 y=%22402%22 width=%22178%22 height=%2250%22 rx=%2216%22 fill=%22%23fff%22 stroke=%22%23e5e0f7%22/%3E %3Ccircle cx=%22112%22 cy=%22427%22 r=%2214%22 fill=%22url(%23food)%22/%3E%3Crect x=%22136%22 y=%22417%22 width=%2280%22 height=%229%22 rx=%224%22 fill=%22%232a1f5c%22 opacity=%22.7%22/%3E%3Crect x=%22136%22 y=%22432%22 width=%2250%22 height=%227%22 rx=%223%22 fill=%22%237b61e8%22 opacity=%22.4%22/%3E %3Crect x=%2286%22 y=%22470%22 width=%22178%22 height=%2226%22 rx=%2213%22 fill=%22%237b61e8%22/%3E %3Crect x=%22314%22 y=%22140%22 width=%22222%22 height=%22452%22 rx=%2238%22 fill=%22%232a1a6e%22 opacity=%22.16%22/%3E %3Crect x=%22320%22 y=%22120%22 width=%22210%22 height=%22440%22 rx=%2234%22 fill=%22%23fbfaff%22/%3E %3Crect x=%22336%22 y=%22142%22 width=%22110%22 height=%2212%22 rx=%226%22 fill=%22%232a1f5c%22 opacity=%22.85%22/%3E %3Cg transform=%22translate(336 176)%22%3E %3Crect width=%22178%22 height=%2240%22 rx=%2214%22 fill=%22%23efeaff%22/%3E%3Crect x=%2212%22 y=%2214%22 width=%2270%22 height=%229%22 rx=%224%22 fill=%22%237b61e8%22 opacity=%22.6%22/%3E %3Cg transform=%22translate(0 56)%22%3E%3Crect width=%2284%22 height=%2284%22 rx=%2218%22 fill=%22url(%23food)%22/%3E%3Crect x=%2294%22 width=%2284%22 height=%2284%22 rx=%2218%22 fill=%22url(%23food2)%22/%3E%3C/g%3E %3Cg transform=%22translate(0 152)%22%3E%3Crect width=%2284%22 height=%2284%22 rx=%2218%22 fill=%22%23cbbdff%22/%3E%3Crect x=%2294%22 width=%2284%22 height=%2284%22 rx=%2218%22 fill=%22%23ffd9b5%22/%3E%3C/g%3E %3Crect y=%22252%22 width=%22178%22 height=%2244%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23e5e0f7%22/%3E%3Ccircle cx=%2224%22 cy=%22274%22 r=%2211%22 fill=%22%237b61e8%22 opacity=%22.7%22/%3E%3Crect x=%2244%22 y=%22266%22 width=%2284%22 height=%228%22 rx=%224%22 fill=%22%232a1f5c%22 opacity=%22.6%22/%3E %3C/g%3E %3Crect x=%22336%22 y=%22512%22 width=%22178%22 height=%2230%22 rx=%2215%22 fill=%22%232a1f5c%22/%3E %3C/svg%3E') center / cover no-repeat, radial-gradient(70% 60% at 30% 70%, #e6deff, transparent 70%), linear-gradient(160deg,#7b61e8,#4a3aa6)"></div>
+          <span class="label">Cookey</span>
+          <div class="panel"><h3>Cookey</h3><p class="role">UI/UX Case Study · Konzept bis Prototyp</p>
+            <p class="desc">Eine Essens-App, die Rezepte entdecken, planen und einkaufen in einem Ablauf verbindet.</p>
+            <div class="tags"><span>Figma</span><span>Miro</span><span>Usability-Test</span></div>
+            <p class="kpi">10 Interviews · 5 Usability-Tests</p></div></div>
+      </a>
+      <a class="slot" href="#neuestes-projekt" style="--i:3;--k:0" data-a="#f2b8a6" data-b="#e6c4da" data-c="#c9787a" data-year="2026">
+        <div class="card"><div class="art" style="--art: url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E %3Cdefs%3E %3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe3d8%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f0a79b%22/%3E%3C/linearGradient%3E %3ClinearGradient id=%22b%22 x1=%220%22 y1=%221%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23d9a8e6%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b0689a%22/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect x=%2276%22 y=%22116%22 width=%22308%22 height=%22228%22 rx=%2232%22 fill=%22%235a2a45%22 opacity=%22.16%22/%3E %3Crect x=%2280%22 y=%22100%22 width=%22300%22 height=%22220%22 rx=%2230%22 fill=%22url(%23a)%22/%3E %3Ccircle cx=%22410%22 cy=%22204%22 r=%2288%22 fill=%22%235a2a45%22 opacity=%22.14%22/%3E %3Ccircle cx=%22410%22 cy=%22190%22 r=%2286%22 fill=%22url(%23b)%22/%3E %3Crect x=%22146%22 y=%22316%22 width=%22338%22 height=%22178%22 rx=%2232%22 fill=%22%235a2a45%22 opacity=%22.16%22/%3E %3Crect x=%22150%22 y=%22300%22 width=%22330%22 height=%22170%22 rx=%2230%22 fill=%22%23fff%22 opacity=%22.92%22/%3E %3Crect x=%22176%22 y=%22328%22 width=%22150%22 height=%2214%22 rx=%227%22 fill=%22%23b0689a%22 opacity=%22.6%22/%3E %3Crect x=%22176%22 y=%22356%22 width=%22260%22 height=%2210%22 rx=%225%22 fill=%22%23b0689a%22 opacity=%22.25%22/%3E %3Crect x=%22176%22 y=%22378%22 width=%22220%22 height=%2210%22 rx=%225%22 fill=%22%23b0689a%22 opacity=%22.25%22/%3E %3Crect x=%22176%22 y=%22414%22 width=%2290%22 height=%2228%22 rx=%2214%22 fill=%22%23e59a86%22/%3E %3C/svg%3E') center / cover no-repeat, radial-gradient(70% 60% at 30% 30%, #ffe3d8, transparent 70%), linear-gradient(160deg,#e59a86,#b0689a)"></div>
+          <div class="panel"><h3>Neuestes Projekt</h3><p class="role">Details folgen</p>
+            <p class="desc">Platzhalter für dein aktuelles Projekt. Titel, Rolle und Ergebnis ergänze ich, sobald du sie hast.</p>
+            <div class="tags"><span>UX</span><span>UI</span></div></div></div>
+      </a>
+</template>
+
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const px = n => n + 'px';
+  const world = $('world'), bg = $('bg'), label = $('cursorLabel'), hero = $('hero');
+  const hoverable = matchMedia('(hover: hover)');
+
+  /* ---- Projekte aus der Vorlage lesen (gleiche Daten wie im Stapel-Prototyp) ---- */
+  const txt = (el, sel) => (el.querySelector(sel) || {}).textContent || '';
+  const REAL = [...$('projects').content.querySelectorAll('.slot')].map(el => ({
+    key: el.getAttribute('href').slice(1), title: txt(el, 'h3'), role: txt(el, '.role'),
+    desc: txt(el, '.desc'), kpi: txt(el, '.kpi'),
+    tags: el.querySelector('.tags') ? el.querySelector('.tags').innerHTML : '',
+    art: el.querySelector('.art').style.getPropertyValue('--art'),
+    a: el.dataset.a, b: el.dataset.b, c: el.dataset.c, year: el.dataset.year
+  }));
+  const placeholder = j => ({ ph: true, key: '', title: 'Platzhalter', role: 'Noch leer',
+    tab: 'Ablage ' + String.fromCharCode(65 + j), c: '#6d717b', a: '#d9d6cf', b: '#e4e1da', year: '' });
+
+  let list = [], cards = [], zones = [], G = {}, hovered = -1, opened = -1, busy = false;
+  const TAB_X = ['4%', '30%', '54%', '12%', '62%', '40%'];   // Reiter versetzt (von vorn gezählt), damit alle lesbar bleiben
+
+  /* Fläche im Raum: zentriert, dann gedreht, dann verschoben (x = Breite, y = Tiefe nach vorn, z = Höhe) */
+  function place(el, w, h, x, y, z, rot = '') {
+    el.style.width = px(w); el.style.height = px(h); el.style.transformOrigin = '0 0';
+    el.style.transform = `translate3d(${px(x)}, ${px(y)}, ${px(z)}) ${rot} translate(-50%, -50%)`;
+    return el;
+  }
+  function face(cls, w, h, x, y, z, rot, parent = world) {
+    const el = document.createElement('div'); el.className = 'face ' + cls; el.style.pointerEvents = 'none';
+    parent.appendChild(el); return place(el, w, h, x, y, z, rot);
+  }
+  const UP = 'rotateX(-90deg)';                 // steht senkrecht, Vorderseite zeigt nach vorn
+  const SIDE = 'rotateZ(90deg) rotateX(-90deg)'; // Seitenwand
+
+  function measure(n) {
+    const probe = document.createElement('div'); probe.style.width = 'var(--cw)'; document.body.appendChild(probe);
+    const cw = probe.offsetWidth; probe.remove();
+    const ch = cw * 0.74, t = cw * 0.035, pad = cw * 0.1;
+    const gap = Math.min(cw * 0.19, cw * 1.3 / Math.max(n - 1, 1));
+    const W = cw + cw * 0.1 + 2 * t, D = (n - 1) * gap + 2 * pad + 2 * t, H = ch * 0.48;
+    return { cw, ch, t, pad, gap, W, D, H };
+  }
+
+  function build(n) {
+    G = measure(n);
+    const { cw, ch, t, pad, gap, W, D, H } = G;
+    world.innerHTML = ''; cards = []; zones = [];
+    world.style.setProperty('--shift', px(ch * 0.32 - D * 0.05));
+
+    const extra = Math.max(0, n - REAL.length);
+    list = [...Array.from({ length: extra }, (_, j) => placeholder(j)), ...REAL];   // hinten -> vorn
+
+    // Schatten und Boden
+    face('box-shadow', W * 1.6, D * 1.6 + cw * .3, cw * .08, cw * .06, -2);
+    face('box-floor', W - 2, D - 2, 0, 0, 0);
+    // Wände: außen und innen, oben ein Rand
+    [[D / 2, 1], [-D / 2, -1]].forEach(([y, s]) => {
+      const outer = face('wall', W, H, 0, y, H / 2, UP);
+      face('wall inner', W - 2 * t, H, 0, y - s * t, H / 2, UP);
+      face('rim', W, t, 0, y - s * t / 2, H);
+      if (s > 0) { const hd = document.createElement('div'); hd.className = 'handle'; outer.appendChild(hd); }
+    });
+    [[W / 2, 1], [-W / 2, -1]].forEach(([x, s]) => {
+      // Seitenwände sitzen zwischen Vorder- und Rückwand, damit sich keine Flächen schneiden (sonst Darstellungsfehler)
+      face('wall', D - 2, H, x, 0, H / 2, SIDE);
+      face('wall inner', D - 4 * t, H, x - s * t, 0, H / 2, SIDE);
+      face('rim', t, D - 2 * t, x - s * t / 2, 0, H);
+    });
+
+    // Karten
+    list.forEach((p, i) => {
+      const k = list.length - 1 - i;                     // 0 = vorderste Karte
+      const y = D / 2 - t - pad - k * gap;
+      const card = document.createElement('div');
+      card.className = 'face card' + (p.ph ? ' ph' : '');
+      card.style.setProperty('--c', p.c);
+      card.style.setProperty('--tab-x', TAB_X[k % TAB_X.length]);
+      card.innerHTML = `<div class="tab"><span></span></div><div class="sheet"><h3></h3><p class="role"></p>
+        <div class="rule"></div><p class="year"></p><div class="rule"></div><div class="rule"></div></div>`;
+      card.querySelector('.tab span').textContent = p.tab || p.title;
+      card.querySelector('h3').textContent = p.title;
+      card.querySelector('.role').textContent = p.role;
+      card.querySelector('.year').textContent = p.year;
+      card.style.pointerEvents = 'none';
+      card._y = y;
+      world.appendChild(card); cards.push(card);
+
+      // Unsichtbare Trefferfläche an der Ruheposition (bewegt sich nicht mit, damit nichts flackert)
+      const z = document.createElement('a');
+      z.className = 'face zone'; z.href = '#' + (p.key || 'platzhalter'); z.setAttribute('aria-label', p.title);
+      place(z, cw, ch + cw * .085, 0, y, (ch + cw * .085) / 2, UP);
+      z.addEventListener('focus', () => setHover(i));
+      z.addEventListener('blur', () => { if (opened < 0) setHover(-1); });
+      z.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') setHover(i); });
+      z.addEventListener('click', e => {
+        e.preventDefault();
+        if (!hoverable.matches && hovered !== i) { setHover(i); return; }   // Handy: erster Tipp hebt an, zweiter öffnet
+        open(i);
+      });
+      world.appendChild(z); zones.push(z);
+    });
+    update();
+  }
+
+  function update() {
+    const { ch } = G;
+    cards.forEach((card, i) => {
+      const lift = i === opened ? ch * 1.7 : i === hovered ? ch * 0.52 : 0;
+      place(card, G.cw, ch, 0, card._y, ch / 2 + lift, UP);
+      card.classList.toggle('on', i === hovered || i === opened);
+    });
+    const p = list[hovered >= 0 ? hovered : list.length - 1];
+    if (p) { bg.style.setProperty('--theme-a', p.a); bg.style.setProperty('--theme-b', p.b); }
+    label.classList.toggle('show', hovered >= 0 && opened < 0 && !list[hovered].ph && hoverable.matches);
+  }
+  function setHover(i) { if (busy || opened >= 0 || hovered === i) return; hovered = i; update(); }
+
+  // Maus außerhalb aller Karten: nichts angewählt
+  document.addEventListener('pointermove', e => {
+    label.style.transform = `translate(${px(e.clientX + 16)}, ${px(e.clientY + 18)})`;
+    if (e.pointerType === 'mouse' && !e.target.closest('.zone') && hovered >= 0) setHover(-1);
+  });
+
+  /* ---------------- Öffnen: Karte fährt aus dem Kasten, dann erscheint der Hero ---------------- */
+  function fillHero(p) {
+    $('heroTitle').textContent = p.title; $('heroRole').textContent = p.role;
+    $('heroDesc').textContent = p.desc;   $('heroKpi').textContent = p.kpi;
+    $('heroKpi').style.display = p.kpi ? '' : 'none';
+    $('heroTags').innerHTML = p.tags;
+    hero.style.setProperty('--art', p.art);
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function open(i) {
+    const p = list[i];
+    if (busy || opened >= 0 || !p || p.ph) return;
+    busy = true; opened = i; hovered = i; update();
+    document.body.classList.add('opening');
+    await wait(650);
+    fillHero(p);
+    hero.classList.add('on');
+    await hero.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }],
+      { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished;
+    hero.classList.add('ready');
+    showCase(p);
+    busy = false;
+  }
+  async function close() {
+    if (busy || opened < 0) return;
+    busy = true; hideCase(); hero.classList.remove('ready');
+    await hero.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease', fill: 'forwards' }).finished;
+    hero.classList.remove('on');
+    document.body.classList.remove('opening');
+    opened = -1; update();
+    await wait(450);
+    busy = false;
+    if (!hoverable.matches) { hovered = -1; update(); }
+  }
+  $('heroBack').addEventListener('click', close);
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  /* ---------------- Case-Study-Seite (wie im Stapel-Prototyp) ---------------- */
+  const caseEl = $('case'), caseBody = $('caseBody');
+  function showCase(p) {
+    const tpl = document.getElementById('case-' + p.key);
+    if (!tpl) return;                                     // Projekte ohne Case Study bleiben beim Hero
+    caseBody.innerHTML = '';
+    caseBody.appendChild(tpl.content.cloneNode(true));
+    caseBody.querySelectorAll('.c-shot .frame').forEach(f => {   // fehlende Bilder -> Platzhalterfläche
+      const img = f.querySelector('img');
+      const miss = () => f.classList.add('missing');
+      img.addEventListener('error', miss);
+      if (img.complete && !img.naturalWidth) miss();
+    });
+    caseEl.style.setProperty('--accent', p.c || '#2f6fb5');
+    caseEl.scrollTop = 0;
+    $('heroNote').style.display = 'none'; $('heroBack').style.visibility = 'hidden';
+    caseEl.classList.add('on');
+  }
+  function hideCase() { caseEl.classList.remove('on'); caseEl.scrollTop = 0; $('heroNote').style.display = ''; $('heroBack').style.visibility = ''; }
+  $('caseBack').addEventListener('click', close);
+  caseBody.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
+
+  /* ---- Admin-Menü: Anzahl der Projekte (gleiche Einstellung wie im Stapel-Prototyp) ---- */
+  const adminBtn = $('adminBtn'), adminPanel = $('adminPanel');
+  let count = 4;
+  try { count = +localStorage.getItem('projektAnzahl') || 4; } catch (err) {}
+  const markCount = n => adminPanel.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+  adminBtn.addEventListener('click', () => {
+    const show = adminPanel.hidden;
+    adminPanel.hidden = !show; adminBtn.setAttribute('aria-expanded', String(show));
+  });
+  adminPanel.addEventListener('click', e => {
+    const b = e.target.closest('[data-n]'); if (!b) return;
+    count = +b.dataset.n; hovered = -1; build(count); markCount(count);
+    try { localStorage.setItem('projektAnzahl', count); } catch (err) {}
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('#admin')) { adminPanel.hidden = true; adminBtn.setAttribute('aria-expanded', 'false'); } });
+
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => build(count), 120); });
+  build(count); markCount(count);
+}
+</script>
+</body>
+</html>
