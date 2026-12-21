@@ -318,6 +318,10 @@
   .case.on .case-back { opacity: 1; pointer-events: auto; }
   .case-back:hover { background: #fff; }
 
+  body.in-frame .nav, body.in-frame .case.on .case-back, body.in-frame .admin { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .case-body.framed { overflow: hidden; background: #FAFAF7; transition: border-radius .3s ease; }
+  body.in-frame .case-body.framed { border-radius: 0; }
+  .case-frame { display: block; width: 100%; height: 100vh; height: 100svh; border: 0; background: #FAFAF7; }
   .case-body { background: #f7f6f3; color: var(--ink); border-radius: 28px 28px 0 0; box-shadow: 0 -20px 60px rgba(27,31,39,.14); }
   .c-wrap { width: min(1080px, 100% - 2 * clamp(20px, 6vw, 64px)); margin: 0 auto; }
   .c-sec { padding: clamp(56px, 9vw, 112px) 0 0; }
@@ -638,11 +642,14 @@
             <div class="tags"><span>Figma</span><span>Miro</span><span>Usability-Test</span></div>
             <p class="kpi">10 Interviews · 5 Usability-Tests</p></div></div>
       </a>
-      <a class="slot" href="#neuestes-projekt" style="--i:3;--k:0" data-a="#f2b8a6" data-b="#e6c4da" data-c="#c9787a" data-year="2026">
-        <div class="card"><div class="art" style="--art: url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E %3Cdefs%3E %3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe3d8%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f0a79b%22/%3E%3C/linearGradient%3E %3ClinearGradient id=%22b%22 x1=%220%22 y1=%221%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23d9a8e6%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b0689a%22/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect x=%2276%22 y=%22116%22 width=%22308%22 height=%22228%22 rx=%2232%22 fill=%22%235a2a45%22 opacity=%22.16%22/%3E %3Crect x=%2280%22 y=%22100%22 width=%22300%22 height=%22220%22 rx=%2230%22 fill=%22url(%23a)%22/%3E %3Ccircle cx=%22410%22 cy=%22204%22 r=%2288%22 fill=%22%235a2a45%22 opacity=%22.14%22/%3E %3Ccircle cx=%22410%22 cy=%22190%22 r=%2286%22 fill=%22url(%23b)%22/%3E %3Crect x=%22146%22 y=%22316%22 width=%22338%22 height=%22178%22 rx=%2232%22 fill=%22%235a2a45%22 opacity=%22.16%22/%3E %3Crect x=%22150%22 y=%22300%22 width=%22330%22 height=%22170%22 rx=%2230%22 fill=%22%23fff%22 opacity=%22.92%22/%3E %3Crect x=%22176%22 y=%22328%22 width=%22150%22 height=%2214%22 rx=%227%22 fill=%22%23b0689a%22 opacity=%22.6%22/%3E %3Crect x=%22176%22 y=%22356%22 width=%22260%22 height=%2210%22 rx=%225%22 fill=%22%23b0689a%22 opacity=%22.25%22/%3E %3Crect x=%22176%22 y=%22378%22 width=%22220%22 height=%2210%22 rx=%225%22 fill=%22%23b0689a%22 opacity=%22.25%22/%3E %3Crect x=%22176%22 y=%22414%22 width=%2290%22 height=%2228%22 rx=%2214%22 fill=%22%23e59a86%22/%3E %3C/svg%3E') center / cover no-repeat, radial-gradient(70% 60% at 30% 30%, #ffe3d8, transparent 70%), linear-gradient(160deg,#e59a86,#b0689a)"></div>
-          <div class="panel"><h3>Neuestes Projekt</h3><p class="role">Details folgen</p>
-            <p class="desc">Platzhalter für dein aktuelles Projekt. Titel, Rolle und Ergebnis ergänze ich, sobald du sie hast.</p>
-            <div class="tags"><span>UX</span><span>UI</span></div></div></div>
+      <!-- Healphy: die eigene Case Study liegt als ganze Seite in case-studies/healphy/ und wird beim Öffnen eingebettet (data-case) -->
+      <a class="slot" href="#healphy" style="--i:3;--k:0" data-a="#F7E8A4" data-b="#CBEBDF" data-c="#F4693C" data-year="2026" data-case="case-studies/healphy/index.html">
+        <div class="card"><div class="art" style="--art: url('case-studies/healphy/assets/8732d27608336a66cf7f9fad4b1600c0.png') 50% 58% / auto 74% no-repeat, url('case-studies/healphy/assets/8a55690bf0f86527ac7667df9be59f00.png') 16% 66% / auto 60% no-repeat, url('case-studies/healphy/assets/5322586e0dd8106d8d48dea359a227b5.png') 84% 66% / auto 60% no-repeat, radial-gradient(60% 55% at 18% 20%, #F4693C33, transparent 70%), linear-gradient(135deg, #F7E8A4 0%, #F7E8A4 30%, #CBEBDF 62%, #C6E2F6 100%)"></div>
+          <span class="label">Healphy</span>
+          <div class="panel"><h3>Healphy</h3><p class="role">Solo-Projekt · UX/UI · Mobile App</p>
+            <p class="desc">Physioübungen, die in den Alltag passen. Eine App für alle, denen zu Hause die Routine fehlt.</p>
+            <div class="tags"><span>Interviews</span><span>Umfrage</span><span>Usability-Test</span></div>
+            <p class="kpi">4 Interviews · Umfrage mit 21 Personen</p></div></div>
       </a>
     </div>
     <div class="layer zones" id="zones"></div>
@@ -1019,8 +1026,16 @@
   function showCase(i) {
     const key = (slots[i].getAttribute('href') || '').replace('#', '');
     const tpl = document.getElementById('case-' + key);
-    if (!tpl) return;                                     // Projekte ohne Case Study bleiben beim Hero
+    const src = slots[i].dataset.case;                    // eigene Seite als Case Study (z. B. Healphy)
+    if (!tpl && !src) return;                             // Projekte ohne Case Study bleiben beim Hero
     caseBody.innerHTML = '';
+    caseBody.classList.toggle('framed', !!src);
+    if (src) {
+      const f = document.createElement('iframe');
+      f.className = 'case-frame'; f.src = src; f.title = 'Case Study ' + (slots[i].querySelector('h3') || {}).textContent;
+      caseBody.appendChild(f);
+      frameScroll();
+    } else
     caseBody.appendChild(tpl.content.cloneNode(true));
     caseBody.querySelectorAll('.c-shot .frame').forEach(f => {   // fehlende Bilder -> Platzhalterfläche
       const img = f.querySelector('img');
@@ -1033,7 +1048,20 @@
     $('heroNote').style.display = 'none'; $('heroBack').style.visibility = 'hidden';
     caseEl.classList.add('on');
   }
-  function hideCase() { caseEl.classList.remove('on'); caseEl.scrollTop = 0; $('heroNote').style.display = ''; $('heroBack').style.visibility = ''; }
+  /* Die eingebettete Seite scrollt erst selbst, wenn sie den ganzen Bildschirm füllt. Vorher scrollt sie als Ganzes über den Hero. */
+  function frameScroll() {
+    const f = caseBody.querySelector('.case-frame'); if (!f) return;
+    const inside = caseEl.scrollTop >= caseEl.scrollHeight - caseEl.clientHeight - 2;
+    f.style.pointerEvents = inside ? 'auto' : 'none';
+    document.body.classList.toggle('in-frame', inside);   // eigene Kopfzeile der Seite übernimmt, Taskbar und Zurück-Knopf weichen
+  }
+  caseEl.addEventListener('scroll', frameScroll, { passive: true });
+  // "Alle Projekte" in der eingebetteten Seite meldet sich per Nachricht und schließt die Case Study
+  addEventListener('message', e => {
+    const f = caseBody.querySelector('.case-frame');
+    if (f && e.source === f.contentWindow && e.data === 'case:close') $('heroBack').click();
+  });
+  function hideCase() { document.body.classList.remove('in-frame'); caseEl.classList.remove('on'); caseEl.scrollTop = 0; $('heroNote').style.display = ''; $('heroBack').style.visibility = ''; }
   $('caseBack').addEventListener('click', () => $('heroBack').click());
   caseBody.addEventListener('click', e => { if (e.target.closest('[data-close]')) $('heroBack').click(); });
 
