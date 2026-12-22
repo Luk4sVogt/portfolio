@@ -18,6 +18,7 @@
     --ry: 20deg;                            /* Vorderseite zeigt nach rechts (linke Kante vorn, rechte hinten) */
     --ry-open: 0deg;                        /* so viel dreht die Karte beim Ausfahren zurück (0 = Winkel bleibt) */
     --lift-max: calc(var(--card-h) * 0.46); /* wie hoch die Karte aus dem Stapel fährt */
+    --art-blur: 9px;                        /* Unschärfe des Bildes, wenn die Karte offen ist */
     --open-extra: 1.1;                      /* wie viel breiter die Karte wird (x Kartenbreite) */
     --open-grow: .14;                       /* wie viel höher die Karte wird (x Kartenhöhe) */
     --ink: #1b1f27;
@@ -183,6 +184,9 @@
   .card .art {
     position: absolute; top: 0; right: 0; bottom: 0; left: 0;
     background: var(--art);
+    /* beim Aufgehen wird das Bild weich unscharf, damit der Text darauf lesbar ist */
+    filter: blur(calc(var(--open, 0) * var(--art-blur) * .7));   /* auf der kleinen Karte etwas weniger */
+    transform: scale(calc(1 + var(--open, 0) * .06));   /* versteckt die hellen Blur-Ränder */
   }
 
   /* Kleines Label wie im Referenzbild – verschwindet beim Öffnen */
@@ -269,7 +273,8 @@
     background: #f1efeb; opacity: 0;
   }
   .hero.on { display: flex; }
-  .hero-art  { position: absolute; inset: 0; background: var(--art); opacity: .8; }
+  .hero-art  { position: absolute; inset: 0; background: var(--art); opacity: .8; filter: blur(var(--art-blur)); transform: scale(1.06); }
+  .hero { overflow: hidden; }
   .hero-veil { position: absolute; inset: 0;
     background: linear-gradient(to top, rgba(255,255,255,.5), rgba(255,255,255,.08) 65%); }
   .hero > *:not(.hero-art):not(.hero-veil) { position: relative; z-index: 1; }
