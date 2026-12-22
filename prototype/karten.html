@@ -646,7 +646,7 @@
       </a>
       <!-- Healphy: die eigene Case Study liegt als ganze Seite in case-studies/healphy/ und wird beim Öffnen eingebettet (data-case) -->
       <a class="slot" href="#healphy" style="--i:3;--k:0" data-a="#F7E8A4" data-b="#CBEBDF" data-c="#F4693C" data-year="2026" data-case="case-studies/healphy/index.html">
-        <div class="card"><div class="art" style="--art: url('case-studies/healphy/assets/thumbnail-hand.jpg') 50% 40% / cover no-repeat, #E3E5E8"></div>
+        <div class="card"><div class="art" style="--art: url('case-studies/healphy/assets/thumbnail-hand-karte.jpg') 50% 40% / cover no-repeat, #E3E5E8" data-hero-art="url('case-studies/healphy/assets/thumbnail-hand.jpg') 50% 40% / cover no-repeat, #E3E5E8"></div>
           <span class="label">Healphy</span>
           <div class="panel"><h3>Healphy</h3><p class="role">Solo-Projekt · UX/UI · Mobile App</p>
             <p class="desc">Physioübungen, die in den Alltag passen. Eine App für alle, denen zu Hause die Routine fehlt.</p>
@@ -898,7 +898,9 @@
     $('heroKpi').textContent   = txt('.kpi');
     $('heroKpi').style.display = txt('.kpi') ? '' : 'none';
     $('heroTags').innerHTML    = panel.querySelector('.tags') ? panel.querySelector('.tags').innerHTML : '';
-    hero.style.setProperty('--art', slots[i].querySelector('.art').style.getPropertyValue('--art'));
+    /* Karte nutzt ein kleines Vorschaubild (scharf auch klein), der Hero bei Bedarf das große */
+    const art = slots[i].querySelector('.art');
+    hero.style.setProperty('--art', art.dataset.heroArt || art.style.getPropertyValue('--art'));
   }
 
   /* Hero befüllen und so formatieren, dass Satz und Tags beim Wachsen dieselben Zeilenumbrüche behalten */
