@@ -184,9 +184,15 @@
   .card .art {
     position: absolute; top: 0; right: 0; bottom: 0; left: 0;
     background: var(--art);
-    /* beim Aufgehen wird das Bild weich unscharf, damit der Text darauf lesbar ist */
-    filter: blur(calc(var(--open, 0) * var(--art-blur) * .7));   /* auf der kleinen Karte etwas weniger */
-    transform: scale(calc(1 + var(--open, 0) * .06));   /* versteckt die hellen Blur-Ränder */
+  }
+  /* Beim Aufgehen liegt eine unscharfe Kopie des Bildes nur unter dem Text (unten), oben bleibt es scharf */
+  .card .art::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--art);
+    filter: blur(var(--art-blur));
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 42%, transparent 78%);
+            mask-image: linear-gradient(to top, #000 0%, #000 42%, transparent 78%);
+    opacity: var(--open, 0);
   }
 
   /* Kleines Label wie im Referenzbild – verschwindet beim Öffnen */
@@ -273,7 +279,14 @@
     background: #f1efeb; opacity: 0;
   }
   .hero.on { display: flex; }
-  .hero-art  { position: absolute; inset: 0; background: var(--art); opacity: .8; filter: blur(var(--art-blur)); transform: scale(1.06); }
+  .hero-art  { position: absolute; inset: 0; background: var(--art); opacity: .8; }
+  /* Unschärfe nur dort, wo der Text steht (unten links), der Rest des Bildes bleibt scharf */
+  .hero-art::after {
+    content: ''; position: absolute; inset: 0; background: var(--art);
+    filter: blur(var(--art-blur));
+    -webkit-mask-image: radial-gradient(130% 95% at 0% 100%, #000 45%, transparent 78%);
+            mask-image: radial-gradient(130% 95% at 0% 100%, #000 45%, transparent 78%);
+  }
   .hero { overflow: hidden; }
   .hero-veil { position: absolute; inset: 0;
     background: linear-gradient(to top, rgba(255,255,255,.5), rgba(255,255,255,.08) 65%); }
