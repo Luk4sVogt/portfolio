@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cookey-Prototyp</title>
+<link rel="stylesheet" href="../schrift.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bausteine.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  /* Nur das Handy zeigen. Rahmen und Aufgaben liefert die Case Study. */
+  html, body { height: 100%; }
+  body { display: block; min-height: 0; padding: 0; overflow: hidden; background: none; }
+  #seite, #leiste { display: none !important; }
+  #handy { width: 100% !important; height: 100% !important; zoom: 1 !important; border-radius: 0; box-shadow: none; }
+</style>
+</head>
+<body>
+<aside id="seite"></aside><div id="leiste"></div>
+<main id="handy"><div id="app"></div><div id="melder" role="status"></div></main>
+<script src="zeichen.js"></script>
+<script src="figuren.js"></script>
+<script src="wahlicons.js"></script>
+<script src="daten.js"></script>
+<script src="proto.js"></script>
+<script src="../bruecke.js"></script>
+</body>
+</html>
