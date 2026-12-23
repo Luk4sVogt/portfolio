@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cookey Case Study</title>
+<meta name="claude:search" content="UI/UX-Case-Study zur Essens-App Cookey: vom Interview über Skizze, Wireframe und Usability-Test bis zum klickbaren Prototyp. Bunte Pastellflächen, wischbare Karten, ein Regler durch vier Entwurfsstufen und sechs Testaufgaben zum Selbermachen. Portfolio, Designprozess, Meal Planner.">
+<meta name="description" content="UI/UX-Case-Study zur Essens-App Cookey: vom Interview bis zum klickbaren Prototyp.">
+<link rel="stylesheet" href="schrift.css">
+<link rel="stylesheet" href="seite.css">
+</head>
+<body>
+
+<a class="zurueck" id="zurueck" href="../../karten.html" hidden><span aria-hidden="true">←</span> Alle Projekte</a>
+
+<nav class="tabs" id="tabs" aria-label="Kapitel"></nav>
+
+<main>
+
+<!-- ===== Einstieg ===== -->
+<header class="feld held" id="start" data-slot="mittag">
+  <div class="innen">
+    <div class="held-text">
+      <h1>Cookey</h1>
+      <p class="gross">Eine Essens-App, die Entdecken, Planen, Einkaufen und Kochen in einen Ablauf bringt.</p>
+      <p>Wie ich vom ersten Interview zum klickbaren Prototyp gekommen bin, und warum ich ihn danach noch einmal überarbeitet habe.</p>
+      <dl class="fakten">
+        <div><dt>Umfang</dt><dd>UX/UI, Konzept bis Prototyp</dd></div>
+        <div><dt>Forschung</dt><dd>10 Interviews, 5 Usability-Tests</dd></div>
+        <div><dt>Werkzeuge</dt><dd>Miro, Procreate, Figma, Claude</dd></div>
+      </dl>
+    </div>
+    <div class="held-bild">
+      <div class="gemuese" id="gemuese" aria-hidden="true"></div>
+      <div class="handy" id="heldHandy">
+        <img src="bilder/hero-fruehstueck.webp" alt="Cookey zeigt Haferflocken mit Banane als Frühstücksidee" data-slot="fruehstueck" width="780" height="1688">
+        <img src="bilder/hero-mittag.webp" alt="Cookey zeigt vegetarische Wraps als Mittagsidee" data-slot="mittag" width="780" height="1688">
+        <img src="bilder/hero-abend.webp" alt="Cookey zeigt Hähnchenbrust mit Reis als Abendidee" data-slot="abend" width="780" height="1688">
+      </div>
+      <div class="schalter" id="heldSchalter" role="group" aria-label="Mahlzeit wählen"></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Problem ===== -->
+<section class="feld weiss" id="problem" data-tab="Problem" data-icon="punkte">
+  <div class="szene" id="szene">
+    <div class="szene-innen">
+      <div class="szene-texte">
+        <div class="szene-text">
+          <h2>Drei Fragen, jede Woche neu</h2>
+          <ul class="fragen">
+            <li>Was koche ich diese Woche?</li>
+            <li>Was habe ich da und was brauche ich noch?</li>
+            <li>Wie koche ich abwechslungsreich und gesund?</li>
+          </ul>
+        </div>
+        <div class="szene-text">
+          <h2>Jede Antwort liegt in einer anderen App</h2>
+          <p>Rezepte werden auf Instagram gespeichert, die Einkaufsliste steht in der Notizen-App und die Nährwerte zählt ein drittes Programm. Jedes davon funktioniert. Zusammen machen sie Arbeit.</p>
+        </div>
+        <div class="szene-text">
+          <h2>Also habe ich den Ablauf entworfen, nicht noch ein Werkzeug</h2>
+          <p>Cookey verbindet Rezepte, Planung und eine Einkaufsliste, die sich selbst schreibt. Der Schwerpunkt liegt auf einem klaren Weg vom Gericht bis zum Einkauf.</p>
+        </div>
+      </div>
+      <div class="szene-buehne" aria-hidden="true">
+        <div class="handy" id="szeneHandy"><img src="bilder/heute-plan.webp" alt="" width="780" height="1688"></div>
+        <div class="teil insta" data-x="-96" data-y="-54" data-r="-9">
+          <b>Gespeichert</b>
+          <div class="raster">
+            <img src="prototyp/img/bolognese.jpg" alt=""><img src="prototyp/img/avocado.jpg" alt=""><img src="prototyp/img/linsen.jpg" alt="">
+            <img src="prototyp/img/joghurt.jpg" alt=""><img src="prototyp/img/wrap.jpg" alt=""><img src="prototyp/img/hafer.jpg" alt="">
+          </div>
+        </div>
+        <div class="teil notiz" data-x="92" data-y="-62" data-r="7">
+          <b>Einkaufen</b>
+          <p>Zwiebeln<br><s>Nudeln</s><br>Tofu (oder Hack?)<br>Tomaten, 2 Dosen<br>noch was für Do</p>
+        </div>
+        <div class="teil zahl" data-x="84" data-y="62" data-r="-6">
+          <b>Kalorien heute</b>
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48"/><circle class="an" cx="60" cy="60" r="48" pathLength="100"/></svg>
+          <span>eintippen</span>
+        </div>
+        <div class="teil video" data-x="-88" data-y="66" data-r="8">
+          <b>Später nachkochen</b>
+          <div class="film"><img src="prototyp/img/haehnchen.jpg" alt=""><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Verstehen ===== -->
+<section class="feld tomate" id="verstehen" data-tab="Verstehen" data-icon="suche">
+  <div class="innen">
+    <div class="kopf">
+      <h2>Neun von zehn planen schon. Nur jeder woanders.</h2>
+      <p>Ich habe zehn Personen gefragt, wie oft und wie lange sie kochen und wie sie das planen. Tippe eine Frage an, dann sortiert sich die Gruppe neu.</p>
+    </div>
+    <div class="umfrage">
+      <div class="umfrage-links">
+        <div class="wahl" id="umfrageWahl" role="group" aria-label="Interviewfrage wählen"></div>
+        <p class="lesart" id="umfrageText" aria-live="polite"></p>
+        <p class="klein">Eine Figur steht für eine von zehn Personen. Wer genau was geantwortet hat, lässt sich zwischen den Fragen nicht verknüpfen.</p>
+      </div>
+      <div class="umfrage-bild" id="umfrageBild"></div>
+    </div>
+
+    <div class="stimmen">
+      <div class="stimmen-text">
+        <h3>Was die zehn genervt hat, steht heute im Produkt</h3>
+        <p>Neun Aussagen aus den Gesprächen. Wische eine Karte weg, um die nächste zu lesen. Unten steht jeweils, wo Cookey darauf antwortet.</p>
+        <div class="stimmen-knoepfe">
+          <button class="knopf hell rund" id="stimmeZurueck" aria-label="Vorherige Aussage"></button>
+          <button class="knopf hell rund" id="stimmeWeiter" aria-label="Nächste Aussage"></button>
+          <span id="stimmeStand" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="stapel" id="stapel"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Definieren ===== -->
+<section class="feld himmel" id="definieren" data-tab="Definieren" data-icon="ziel">
+  <div class="innen">
+    <div class="kopf">
+      <h2>29 Pain Points, und beim Planen häufen sie sich</h2>
+      <p>Aus den Interviews habe ich vier Personas gebaut, um das Problem aus verschiedenen Küchen zu sehen. Wähle eine aus, dann leuchten ihre Pain Points auf.</p>
+    </div>
+    <div class="personen" id="personen" role="group" aria-label="Persona wählen"></div>
+    <div class="person-info" id="personInfo" aria-live="polite"></div>
+    <div class="brett" id="brett"></div>
+
+    <div class="kopf zweit">
+      <h3>Vom Bedürfnis zur Anforderung</h3>
+      <p>Damit aus „nervt mich“ etwas wird, das ich gestalten kann, habe ich jedes Bedürfnis in eine prüfbare Anforderung übersetzt. Ein Ausschnitt aus der Tabelle:</p>
+    </div>
+    <ol class="ketten" id="ketten"></ol>
+  </div>
+</section>
+
+<!-- ===== Entwerfen ===== -->
+<section class="feld weiss" id="entwerfen" data-tab="Entwerfen" data-icon="stift">
+  <div class="innen">
+    <div class="kopf">
+      <h2>Erst den Weg klären, dann die Screens</h2>
+      <p>Im User Flow habe ich festgelegt, an welchen Stellen jemand entscheiden muss. Hier ist „Plan erstellen“ zum Durchgehen: Triff die Entscheidungen, der Keks läuft mit.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-rolle" id="flowRolle"><svg id="flow" viewBox="0 0 1240 340" role="group" aria-label="User Flow Plan erstellen"></svg></div>
+      <div class="flow-fuss"><p id="flowText" aria-live="polite"></p><button class="knopf hell" id="flowNeu">Von vorn</button></div>
+    </div>
+
+    <div class="stufen">
+      <div class="stufen-text">
+        <h2>Vier Stufen, derselbe Screen</h2>
+        <p>Zieh den Regler von der ersten Skizze bis heute. So siehst du, was geblieben ist und was dazukam.</p>
+        <div class="wahl" id="stufenWahl" role="group" aria-label="Screen wählen"></div>
+        <div class="stufen-notiz" aria-live="polite"><h3 id="stufeName"></h3><p id="stufeText"></p></div>
+      </div>
+      <div class="stufen-bild">
+        <div class="handy breit" id="stufenHandy"></div>
+        <div class="regler">
+          <input type="range" id="regler" min="0" max="3" step="0.01" value="1.5" aria-label="Entwurfsstufe">
+          <div class="regler-namen" id="reglerNamen"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Testen ===== -->
+<section class="feld flieder" id="testen" data-tab="Testen" data-icon="puls">
+  <div class="innen">
+    <div class="kopf">
+      <h2>Mein Pfeil sagte „mehr Bilder“. Gemeint war „mehr Gerichte“.</h2>
+      <p>Fünf Personen haben den Klick-Prototyp ausprobiert und dabei laut gedacht. Einige haben nicht verstanden, dass man zu neuen Gerichten wischen kann. Manche dachten, sie blättern durch Fotos. Der Pfeil war seit der ersten Skizze da.</p>
+    </div>
+    <ol class="pfeilspur" id="pfeilspur"></ol>
+
+    <div class="vergleich">
+      <figure>
+        <figcaption><h3>So wurde es getestet</h3><p>Der Pfeil liegt auf dem Foto. Er gehört optisch zum Bild, nicht zum Gericht.</p></figcaption>
+        <div class="karussell alt" id="karAlt"></div>
+      </figure>
+      <figure>
+        <figcaption><h3>So ist es heute</h3><p>Kein Pfeil mehr. Der Rand der nächsten Karte schaut hervor, und beim ersten Mal wippt der Stapel kurz.</p></figcaption>
+        <div class="karussell neu" id="karNeu"></div>
+      </figure>
+    </div>
+
+    <div class="kopf zweit">
+      <h3>Fünf weitere Beobachtungen und was daraus wurde</h3>
+      <p>Links die getestete Fassung, dann der High-Fidelity-Prototyp direkt nach dem Test, rechts der heutige Stand.</p>
+    </div>
+    <div class="befunde" id="befunde"></div>
+  </div>
+</section>
+
+<!-- ===== Zweiter Durchgang ===== -->
+<section class="feld orange" id="ueberarbeiten" data-tab="Heute" data-icon="tausch">
+  <div class="innen">
+    <div class="kopf">
+      <h2>Der zweite Durchgang: Jede Fläche braucht einen Grund</h2>
+      <p>Mit Abstand sah mein Design an manchen Stellen altmodisch aus, und ein echtes Designsystem fehlte. Also habe ich beides nachgeholt. Vier Entscheidungen zum Anfassen.</p>
+    </div>
+    <div class="gruende">
+      <article class="grund farbe-demo">
+        <div class="grund-text">
+          <h3>Die Farbe sagt, welche Mahlzeit dran ist</h3>
+          <p>Der erste Versuch war mir zu heftig: Das Rot sprang einen an, das Lila auch. Pastell lässt dem Essen den Vortritt. Der Abend darf dämmrig bleiben, weil es dann eben dunkel wird.</p>
+        </div>
+        <div class="probe" id="farbProbe">
+          <div class="farbkarten" id="farbkarten"></div>
+          <label class="schieber">Kräftig <input type="range" id="farbRegler" min="0" max="100" value="100" aria-label="Von kräftig zu pastell"> Pastell</label>
+          <p class="klein">Die kräftigen Töne sind für diesen Regler nachgestellt.</p>
+        </div>
+      </article>
+      <article class="grund">
+        <div class="grund-text">
+          <h3>Das Fenster wächst aus dem Plus</h3>
+          <p>Vorher schob sich ein Blatt von unten herein und die Seite sprang. Man wusste nicht mehr, wo man war. Jetzt öffnet sich das Fenster genau dort, wo der Finger ist.</p>
+        </div>
+        <div class="probe plus-demo" id="plusProbe">
+          <div class="schalter klein" id="plusArt" role="group" aria-label="Variante wählen"><button aria-pressed="false" data-v="alt">Vorher</button><button aria-pressed="true" data-v="neu">Heute</button></div>
+          <div class="mini" id="mini">
+            <div class="mini-rolle">
+              <div class="mini-tag a"><b>Dienstag, 22. Juli</b><span></span></div>
+              <div class="mini-tag b"><b>Mittwoch, 23. Juli</b>
+                <div class="mini-leiste"><i></i><i></i><i></i><button id="miniPlus" aria-expanded="false" aria-label="Weitere Mahlzeit hinzufügen"></button>
+                  <div class="mini-fenster"><em>Snack</em><em>Nachtisch</em><em>Drink</em></div>
+                </div>
+                <span></span></div>
+              <div class="mini-tag c"><b>Donnerstag, 24. Juli</b><span></span></div>
+            </div>
+            <div class="mini-blatt"><em>Snack</em><em>Nachtisch</em><em>Drink</em></div>
+          </div>
+        </div>
+      </article>
+      <article class="grund">
+        <div class="grund-text">
+          <h3>Hinweise sehen nicht aus wie Knöpfe</h3>
+          <p>„3 Tage ausgewählt“ steckte in derselben runden Form wie ein Knopf. Also tippt man darauf, und nichts passiert. Heute ist ein Hinweis ruhiger Text unter dem Element, zu dem er gehört.</p>
+        </div>
+        <div class="probe tage-demo" id="tageProbe"></div>
+      </article>
+      <article class="grund">
+        <div class="grund-text">
+          <h3>Ecken, die ineinander passen</h3>
+          <p>Liegt ein Bild in einer Karte, bekommt es deren Radius minus den Abstand. Dann laufen beide Rundungen parallel. Man bemerkt es kaum, nur wenn es fehlt.</p>
+        </div>
+        <div class="probe ecken-demo" id="eckenProbe">
+          <div class="ecke" id="ecke"><img src="prototyp/img/gross/linsen.jpg" alt="Linsensuppe in einer Karte mit runden Ecken"></div>
+          <label class="schieber">Abstand <input type="range" id="eckenRegler" min="4" max="28" value="8" aria-label="Abstand zwischen Karte und Bild"></label>
+          <p class="formel" id="eckenText"></p>
+        </div>
+      </article>
+    </div>
+
+    <div class="system">
+      <div>
+        <h3>Das Designsystem dahinter hat zwei Ebenen</h3>
+        <p>Unten liegen die Grundwerte, darüber ihre Bedeutung. Ein Screen kennt nur die Bedeutung. Ändere ich „Frühstück“, ändert sich jeder Screen mit. Tippe eine Rolle an.</p>
+      </div>
+      <div class="rollen" id="rollen" role="group" aria-label="Farbrolle wählen"></div>
+      <div class="rollenweg" id="rollenweg" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Prototyp ===== -->
+<section class="feld mint" id="prototyp" data-tab="Prototyp" data-icon="spiel">
+  <div class="innen proto">
+    <div class="proto-text">
+      <h2>Jetzt du: die sechs Aufgaben aus dem Test</h2>
+      <p>Das ist kein Video, sondern der echte Prototyp. Such dir eine Aufgabe aus. Wenn du sie geschafft hast, hakt sie sich von selbst ab.</p>
+      <ol class="aufgaben" id="aufgaben"></ol>
+      <p class="klein" id="aufgabenStand" aria-live="polite"></p>
+    </div>
+    <div class="proto-bild">
+      <div class="handy echt" id="protoHandy">
+        <img src="bilder/heute-tage.webp" alt="" width="780" height="1688">
+        <button class="knopf" id="protoStart"></button>
+      </div>
+      <div class="feier" id="feier" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Schluss ===== -->
+<section class="feld dunkel" id="ausblick">
+  <div class="innen">
+    <div class="kopf">
+      <h2>Was ich mitnehme, und was noch offen ist</h2>
+    </div>
+    <div class="schluss">
+      <div>
+        <h3>Mitgenommen</h3>
+        <p>Cookey war mein Projekt, um den menschzentrierten Designprozess einmal ganz zu gehen und dabei in UX und UI besser zu werden.</p>
+        <p>Am meisten gezeigt hat mir der Pfeil. Er stand in der Skizze, im Wireframe und im Test, und erst andere Menschen haben mir gesagt, dass er etwas anderes bedeutet.</p>
+        <p>In der zweiten Iteration hatte ich schon neue Ideen, habe sie damals aber liegen lassen, um das Projekt abzuschließen. Die Überarbeitung holt das nach.</p>
+      </div>
+      <div>
+        <h3>Offen</h3>
+        <ul>
+          <li><b>Noch einmal testen.</b> Die fünf Tests liefen mit dem Wireframe-Prototyp. Die heutige Fassung hat noch niemand unter Testbedingungen benutzt.</li>
+          <li><b>Bilder im Kochmodus.</b> Die Testpersonen fanden sie hilfreich, um sich selbst zu prüfen. Im neuen Prototyp fehlen sie noch.</li>
+          <li><b>Import und Foto-Erkennung.</b> Beides ist im Prototyp nur nachgestellt.</li>
+          <li><b>Offline und auf mehreren Geräten.</b> Die Anforderung steht, umgesetzt ist sie nicht.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ende">
+      <a class="knopf" href="https://www.figma.com/design/Y4GEbFdfZn9U5HHHoJGOcf/Cookey---Essens-Planer-App?node-id=0-1">Figma-Datei ansehen</a>
+      <a class="knopf still" href="#start">Nach oben</a>
+      <p>Danke fürs Lesen.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="prototyp/zeichen.js"></script>
+<script src="prototyp/figuren.js"></script>
+<script src="inhalte.js"></script>
+<script src="seite.js"></script>
+</body>
+</html>

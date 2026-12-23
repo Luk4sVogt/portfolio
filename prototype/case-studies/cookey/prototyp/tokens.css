@@ -1,0 +1,95 @@
+/* Cookey Designsystem · Tokens v1
+   Zwei Ebenen: Grundwerte (--ck-farbe-stufe) → Bedeutung (--rolle).
+   Screens benutzen nur die Bedeutungs-Ebene. */
+:root{
+  /* Grundwerte */
+  --ck-petrol-50:#E9F4F3; --ck-petrol-100:#CDE6E4; --ck-petrol-200:#9FCFCB; --ck-petrol-300:#6DB3AD; --ck-petrol-400:#549B93;
+  --ck-petrol-500:#2F7F7B; --ck-petrol-600:#146669; --ck-petrol-700:#075056; --ck-petrol-800:#053D42; --ck-petrol-900:#042C30;
+  --ck-reis-0:#FFFFFF; --ck-reis-50:#F6F7F4; --ck-reis-100:#ECEEE9; --ck-reis-200:#DDE1DA; --ck-reis-300:#C3C9C1; --ck-reis-400:#98A099;
+  --ck-reis-500:#6B746E; --ck-reis-600:#505853; --ck-reis-700:#39403C; --ck-reis-800:#242A27; --ck-reis-900:#141917;
+--ck-orange-200:#FFD0A1; --ck-orange-300:#FFB26B; --ck-orange-600:#E07A2A;
+  --ck-butter-100:#FFF1CC; --ck-butter-200:#FBE6B4; --ck-butter-300:#FFD77A; --ck-butter-500:#EDB440; --ck-butter-700:#7A5200; --ck-butter-900:#3D2B05;
+  --ck-tomate-100:#FFE1D8; --ck-tomate-200:#F9CFC0; --ck-tomate-300:#F7AE98; --ck-tomate-500:#EE7D5E; --ck-tomate-700:#A82A0B; --ck-tomate-900:#4C1A0E;
+  --ck-flieder-100:#EFE9FA; --ck-flieder-200:#C3B7E9; --ck-flieder-300:#B7A3EA; --ck-flieder-500:#8F74D3; --ck-flieder-700:#4B3690; --ck-flieder-900:#321A57;
+  --ck-rose-100:#FCE6F0; --ck-rose-200:#F6D0E1; --ck-rose-300:#EDA3C4; --ck-rose-700:#7A1F4C;
+  --ck-aqua-100:#DAF4FB; --ck-aqua-200:#B4E4EA; --ck-aqua-300:#8AD3DC; --ck-aqua-700:#0B4F50;
+  --ck-kraut-100:#E2F2D0; --ck-kraut-200:#D0E5BA; --ck-kraut-300:#B0D982; --ck-kraut-500:#76AB4C; --ck-kraut-700:#315F12; --ck-kraut-900:#1C360C;
+  --ck-himmel-100:#DDF0FD; --ck-himmel-200:#C6E0F1; --ck-himmel-300:#A6D5F5; --ck-himmel-500:#5BA3D4; --ck-himmel-700:#0F4F7D; --ck-himmel-900:#0B2F4A;
+  --ck-beere-100:#FFE0E6; --ck-beere-300:#FF9DAF; --ck-beere-600:#C4183C; --ck-beere-900:#4A0A19;
+
+  /* Flächen */
+  --bg:light-dark(var(--ck-reis-50),var(--ck-reis-900));
+  --surface:light-dark(var(--ck-reis-0),var(--ck-reis-800));
+  --surface-sunken:light-dark(var(--ck-reis-100),var(--ck-reis-700));
+  --border:light-dark(var(--ck-reis-200),var(--ck-reis-700));
+  --border-strong:light-dark(var(--ck-reis-500),var(--ck-reis-400));
+  /* Text */
+  --text:light-dark(var(--ck-reis-900),var(--ck-reis-50));
+  --text-muted:light-dark(var(--ck-reis-600),var(--ck-reis-300));
+  --text-disabled:light-dark(var(--ck-reis-400),var(--ck-reis-500));
+  /* Handeln: nur für Dinge, die man auslösen kann */
+  /* Hauptknopf: Pastellmint, passt auf alle Mahlzeitfarben und auf hellen wie dunklen Grund */
+  --ck-mint-300:#B5E5D1; --ck-mint-400:#9BD6BE;
+  --cta:var(--ck-mint-300);--cta-pressed:var(--ck-mint-400);--on-cta:var(--ck-petrol-900);
+  --action:light-dark(var(--ck-petrol-700),var(--ck-petrol-300));
+  --action-pressed:light-dark(var(--ck-petrol-900),var(--ck-petrol-200));
+  --on-action:light-dark(var(--ck-reis-0),var(--ck-petrol-900));
+  --action-soft:light-dark(var(--ck-petrol-100),var(--ck-petrol-800));
+  --on-action-soft:light-dark(var(--ck-petrol-700),var(--ck-petrol-100));
+  /* Auswahl: was gerade aktiv ist */
+  --selected:light-dark(var(--ck-reis-900),var(--ck-reis-50));
+  --on-selected:light-dark(var(--ck-reis-0),var(--ck-reis-900));
+  --focus:light-dark(var(--ck-flieder-700),var(--ck-flieder-300));
+  /* Orientierung: Tageszeiten. Pastell in hell und dunkel, darauf steht immer dunkle Schrift. */
+  --slot-plan:var(--ck-orange-200);
+  --slot-fruehstueck:var(--ck-butter-200);
+  --slot-mittag:var(--ck-tomate-200);
+  --slot-abend:var(--ck-flieder-200);
+  --slot-extra:var(--ck-himmel-200);
+  --slot-einkauf:var(--ck-kraut-200);
+  --slot-kochbuch:var(--ck-rose-200);
+  --slot-vorrat:var(--ck-aqua-200);
+  --slot-profil:var(--ck-reis-200);
+  /* Tinte für Figuren auf der passenden Fläche */
+  --tinte-fruehstueck:light-dark(var(--ck-butter-700),var(--ck-butter-300));
+  --tinte-mittag:light-dark(var(--ck-tomate-900),var(--ck-tomate-300));
+  --tinte-abend:light-dark(var(--ck-flieder-700),var(--ck-flieder-300));
+  --tinte-extra:light-dark(var(--ck-himmel-700),var(--ck-himmel-300));
+  --tinte-einkauf:light-dark(var(--ck-kraut-700),var(--ck-kraut-300));
+  --dot-einkauf:light-dark(var(--ck-kraut-500),var(--ck-kraut-300));
+  --dot-fruehstueck:light-dark(var(--ck-butter-500),var(--ck-butter-300));
+  --dot-mittag:light-dark(var(--ck-tomate-500),var(--ck-tomate-300));
+  --dot-extra:light-dark(var(--ck-himmel-500),var(--ck-himmel-300));
+  --dot-abend:light-dark(var(--ck-flieder-500),var(--ck-flieder-300));
+  /* Dieselben Punkte auf der Auswahl, also auf umgekehrtem Grund */
+  --dotwahl-fruehstueck:light-dark(var(--ck-butter-300),var(--ck-butter-500));
+  --dotwahl-mittag:light-dark(var(--ck-tomate-300),var(--ck-tomate-500));
+  --dotwahl-abend:light-dark(var(--ck-flieder-300),var(--ck-flieder-500));
+  --dotwahl-extra:light-dark(var(--ck-himmel-300),var(--ck-himmel-500));
+  /* Rückmeldung */
+  --ok-soft:light-dark(var(--ck-kraut-100),var(--ck-kraut-900)); --on-ok:light-dark(var(--ck-kraut-700),var(--ck-kraut-300));
+  --warn-soft:light-dark(var(--ck-butter-100),var(--ck-butter-900)); --on-warn:light-dark(var(--ck-butter-700),var(--ck-butter-300));
+  --error:light-dark(var(--ck-beere-600),var(--ck-beere-300)); --error-soft:light-dark(var(--ck-beere-100),var(--ck-beere-900));
+
+  /* Schrift */
+  --font-display:"Gabarito","Arial Rounded MT Bold",system-ui,sans-serif;
+  --font-text:"Figtree",system-ui,sans-serif;
+  --type-display:700 34px/38px var(--font-display);
+  --type-title:700 24px/28px var(--font-display);
+  --type-heading:600 19px/24px var(--font-display);
+  --type-body:400 16px/24px var(--font-text);
+  --type-body-strong:600 16px/24px var(--font-text);
+  --type-label:600 14px/20px var(--font-text);
+  --type-caption:500 13px/18px var(--font-text);
+
+  /* Abstand (4er-Raster) */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-12:48px;
+  /* Radius */
+  --radius-s:10px; --radius-m:16px; --radius-l:24px; --radius-xl:36px; --radius-full:999px;
+  /* Höhe */
+  --shadow-1:0 1px 2px rgb(20 25 23 / .08);
+  --shadow-2:0 8px 24px rgb(20 25 23 / .14);
+  /* Bewegung */
+  --motion-fast:120ms; --motion-base:220ms; --motion-slow:360ms; --ease:cubic-bezier(.2,.8,.2,1);
+  --touch:44px;
+}
